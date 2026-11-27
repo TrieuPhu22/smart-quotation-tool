@@ -1144,6 +1144,116 @@
           padding: 8px 6px;
           font-size: 13px;
         }
+
+        .history-scroll {
+          overflow: visible;
+        }
+
+        .history-table {
+          display: block;
+          min-width: 0;
+        }
+
+        .history-table thead {
+          display: none;
+        }
+
+        .history-table tbody {
+          display: grid;
+          gap: 8px;
+        }
+
+        .history-table tbody tr {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(88px, 0.9fr);
+          gap: 6px;
+          min-width: 0;
+          padding: 8px;
+          border: 1px solid #dce1e7;
+          border-radius: 10px;
+          background: #fbfcfe;
+        }
+
+        .history-table tbody td {
+          display: block;
+          width: 100%;
+          min-width: 0;
+          padding: 0;
+          border: 0;
+          overflow-wrap: anywhere;
+        }
+
+        .history-table tbody td:nth-child(1) {
+          grid-column: 1 / 3;
+          grid-row: 1;
+        }
+
+        .history-table tbody td:nth-child(2) {
+          grid-column: 1;
+          grid-row: 2;
+        }
+
+        .history-table tbody td:nth-child(3) {
+          grid-column: 2;
+          grid-row: 2;
+        }
+
+        .history-table tbody td:nth-child(4) {
+          grid-column: 3;
+          grid-row: 2;
+        }
+
+        .history-table tbody td:nth-child(5) {
+          grid-column: 3;
+          grid-row: 1;
+        }
+
+        .history-table tbody .history-empty {
+          grid-column: 1 / -1;
+          grid-row: 1;
+        }
+
+        .history-table tbody td:nth-child(2)::before,
+        .history-table tbody td:nth-child(3)::before,
+        .history-table tbody td:nth-child(4)::before {
+          display: block;
+          margin-bottom: 2px;
+          color: #646b73;
+          font-size: 10px;
+          font-weight: normal;
+        }
+
+        .history-table tbody td:nth-child(2)::before {
+          content: "Khách hàng";
+        }
+
+        .history-table tbody td:nth-child(3)::before {
+          content: "Giá bán";
+        }
+
+        .history-table tbody td:nth-child(4)::before {
+          content: "Trạng thái";
+        }
+
+        .history-table .history-status {
+          width: 100%;
+          min-height: 28px;
+          padding: 4px 6px;
+          font-size: 11px;
+        }
+
+        .history-table .history-actions {
+          justify-content: flex-end;
+          gap: 4px;
+        }
+
+        .history-table .history-actions button {
+          min-height: 28px;
+          padding: 4px 7px;
+          border-radius: 7px;
+          font-size: 11px;
+          line-height: 1.1;
+        }
       }
 
       @page {
