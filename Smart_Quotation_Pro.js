@@ -1786,7 +1786,6 @@
       function syncCompactPanels() {
         const desktop = !compactScreen.matches;
         if (desktop) $("shipment-extra").open = true;
-        document.querySelector(".export-options").open = desktop;
       }
       syncCompactPanels();
       compactScreen.addEventListener("change", syncCompactPanels);
