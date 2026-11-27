@@ -307,11 +307,13 @@
       ) {
         const row = document.createElement("tr");
         row.innerHTML = `
-    <td><input class="name" type="text" list="fee-suggestions"
+    <td><span class="fee-name-caption">Khoản phí</span>
+      <input class="name" type="text" list="fee-suggestions"
       autocomplete="off" aria-label="Khoản phí">
       <label class="fee-vat-wrap" hidden>Thuế suất VAT (%) <input class="fee-vat" type="number" min="0" max="100" step="0.01" placeholder="Nhập theo hóa đơn"></label></td>
     <td><input class="rate" type="number" min="0" step="0.01" aria-label="Đơn giá USD"></td>
     <td>
+      <span class="fee-unit-caption">Đơn vị</span>
       <select class="unit" aria-label="Đơn vị">
         <option>CONT</option>
         <option>TEU</option>
