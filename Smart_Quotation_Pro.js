@@ -447,6 +447,10 @@
         const quantity = Number($("qty").value);
         const billCount = Number($("bl").value);
         const shipmentCount = Number($("shipment").value);
+        if (!Number.isSafeInteger(shipmentCount) || shipmentCount < 1 ||
+            (billCount && (!Number.isSafeInteger(billCount) || billCount < 0))) {
+          $("shipment-extra").open = true;
+        }
         const containerType = $("type").value;
         const teuFactor = isLcl
           ? 0
@@ -1693,6 +1697,14 @@
       }
       activeQuoteCode = issueQuoteCode();
       calculate();
+      const compactScreen = window.matchMedia("(max-width: 550px)");
+      function syncCompactPanels() {
+        const desktop = !compactScreen.matches;
+        $("shipment-extra").open = desktop;
+        document.querySelector(".export-options").open = desktop;
+      }
+      syncCompactPanels();
+      compactScreen.addEventListener("change", syncCompactPanels);
       window.setInterval(updateQuoteDatePreview, 30_000);
       window.addEventListener("focus", updateQuoteDatePreview);
       showHistory();

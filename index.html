@@ -68,36 +68,6 @@
             </select>
           </label>
           <label
-            >Thời gian vận chuyển
-            <input id="transitTime" type="text" placeholder="7–8 ngày hoặc TBA"
-          /></label>
-          <label
-            >Incoterms
-            <select id="term">
-              <option>FOB</option>
-              <option>EXW</option>
-              <option>CIF</option>
-              <option>CFR</option>
-              <option>FCA</option>
-              <option>DAP</option>
-              <option>DDP</option>
-            </select>
-          </label>
-          <label
-            >Phương thức giao nhận
-            <select id="mode">
-              <option>CY/CY</option>
-              <option>CY/CFS</option>
-              <option>CFS/CY</option>
-              <option>CFS/CFS</option>
-              <option>Door/Door</option>
-              <option>Door/CY</option>
-              <option>CY/Door</option>
-              <option>Door/CFS</option>
-              <option>CFS/Door</option>
-            </select>
-          </label>
-          <label
             >Hình thức vận chuyển
             <select id="shipmentType">
               <option value="FCL">FCL – Nguyên container</option>
@@ -105,6 +75,35 @@
             </select>
           </label>
         </div>
+        <details class="compact-extra" id="shipment-extra" open>
+          <summary>Điều kiện vận chuyển thêm</summary>
+          <div class="grid">
+            <label>Thời gian vận chuyển
+              <input id="transitTime" type="text" placeholder="7–8 ngày hoặc TBA" />
+            </label>
+            <label>Incoterms
+              <select id="term">
+                <option>FOB</option><option>EXW</option><option>CIF</option>
+                <option>CFR</option><option>FCA</option><option>DAP</option>
+                <option>DDP</option>
+              </select>
+            </label>
+            <label>Phương thức giao nhận
+              <select id="mode">
+                <option>CY/CY</option><option>CY/CFS</option><option>CFS/CY</option>
+                <option>CFS/CFS</option><option>Door/Door</option>
+                <option>Door/CY</option><option>CY/Door</option>
+                <option>Door/CFS</option><option>CFS/Door</option>
+              </select>
+            </label>
+            <label>Số vận đơn (BL)
+              <input id="bl" type="number" min="0" step="1" value="1" />
+            </label>
+            <label>Số lô hàng
+              <input id="shipment" type="number" min="1" step="1" value="1" />
+            </label>
+          </div>
+        </details>
         <div class="grid" id="fcl-fields">
           <label
             >Số lượng container
@@ -185,16 +184,6 @@
             <output id="wm">—</output>
             <small>Tự động tính: giá trị lớn hơn giữa CBM và MT</small>
           </div>
-        </div>
-        <div class="grid">
-          <label
-            >Số vận đơn (BL)
-            <input id="bl" type="number" min="0" step="1" value="1"
-          /></label>
-          <label
-            >Số lô hàng
-            <input id="shipment" type="number" min="1" step="1" value="1"
-          /></label>
         </div>
         <label class="teu-factor-field" id="teu-factor-field" hidden>
           Hệ số TEU cho container 45HC
@@ -295,10 +284,11 @@
         <button class="secondary" id="add" type="button">
           + Thêm khoản phí
         </button>
-        <p class="small fee-hint">
-          Gõ tên phí để xem gợi ý. Luôn đối chiếu đơn vị và số lượng với báo giá
-          nhà cung cấp.
-        </p>
+        <div id="fee-extra">
+          <p class="small fee-hint">
+            Gõ tên phí để xem gợi ý. Luôn đối chiếu đơn vị và số lượng với báo giá
+            nhà cung cấp.
+          </p>
         <fieldset class="surcharge-panel">
           <legend>Kiểm soát phụ phí phát sinh</legend>
           <label class="surcharge-option">
@@ -358,6 +348,7 @@
             placeholder="Các ghi chú khác ngoài điều kiện phụ phí"
           ></textarea>
         </label>
+        </div>
         <div id="warnings" aria-live="polite"></div>
       </section>
 
