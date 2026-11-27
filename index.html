@@ -29,10 +29,10 @@
           /></label>
           <label
             >POL – Cảng đi
-            <input id="pol" type="text" placeholder="Hồ Chí Minh"
+            <input id="pol" type="text" placeholder="Nhập cảng đi"
           /></label>
           <label
-            >POD – Cảng đến <input id="pod" type="text" placeholder="Livorno"
+            >POD – Cảng đến <input id="pod" type="text" placeholder="Nhập cảng đến"
           /></label>
           <label
             >Nhóm hàng hóa
@@ -182,7 +182,7 @@
           <div class="lcl-wm-summary">
             <strong>Khối lượng tính cước (W/M – RT)</strong>
             <output id="wm">—</output>
-            <small>Tự động tính: giá trị lớn hơn giữa CBM và MT</small>
+            <small>Nhập cả CBM và KG để tính RT = giá trị lớn hơn giữa CBM và KG ÷ 1.000.</small>
           </div>
         </div>
         <label class="teu-factor-field" id="teu-factor-field" hidden>
@@ -248,12 +248,19 @@
             <input
               id="salesPhone"
               type="tel"
+              inputmode="numeric"
+              pattern="[0-9]{10}"
+              maxlength="10"
+              title="Số điện thoại gồm đúng 10 chữ số"
               placeholder="Số điện thoại liên hệ"
+              aria-describedby="sales-phone-error"
             />
+            <small class="field-error" id="sales-phone-error" aria-live="polite" hidden>Số điện thoại cần đúng 10 chữ số.</small>
           </label>
           <label
             >Email
-            <input id="salesEmail" type="email" placeholder="Email công việc" />
+            <input id="salesEmail" type="email" placeholder="Email công việc" aria-describedby="sales-email-error" />
+            <small class="field-error" id="sales-email-error" aria-live="polite" hidden>Email chưa đúng định dạng.</small>
           </label>
         </div>
         <p class="small sales-hint">

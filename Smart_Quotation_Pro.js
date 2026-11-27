@@ -53,12 +53,19 @@
         ["Seal", 10, "CONT"],
         ["Booking Fee", 60, "SHIPMENT"],
       ];
+      const defaultLclFees = [
+        ["Ocean Freight", "", "RT"],
+        ["THC", "", "RT"],
+        ["Booking Fee", "", "SHIPMENT"],
+      ];
 
       let current = null;
       let activeQuoteCode = null;
       let quoteCreatedAt = new Date().toISOString();
       let records = [];
       let nextQuoteNumber = 1;
+      let previousShipmentType = "FCL";
+      let feeRowsByMode = { FCL: null, LCL: null };
 
       const quoteStatuses = [
         ["draft", "Đang soạn"],
@@ -352,6 +359,31 @@
         $("fees").append(row);
       }
 
+      function readFeeRows() {
+        return Array.from($("fees").rows, (row) => {
+          const fee = [
+            row.querySelector(".name").value,
+            row.querySelector(".rate").value,
+            row.querySelector(".unit").value,
+            row.querySelector(".unit-reason").value,
+          ];
+          fee[7] = row.querySelector(".fee-vat").value;
+          return fee;
+        });
+      }
+
+      function changeShipmentType() {
+        const selectedType = $("shipmentType").value;
+        if (selectedType === previousShipmentType) return;
+        feeRowsByMode[previousShipmentType] = readFeeRows();
+        const nextRows = feeRowsByMode[selectedType] ??
+          (selectedType === "LCL" ? defaultLclFees : defaultFees);
+        $("fees").replaceChildren();
+        nextRows.forEach(addFeeRow);
+        previousShipmentType = selectedType;
+        syncFeeUnitsForShipment();
+      }
+
       // Pricing and validation
       function getTeuFactor(type, factor45) {
         if (type === "45HC") {
@@ -624,9 +656,20 @@
             }
           }
 
-          row.querySelector(".amount").textContent = valid
+          const amountCell = row.querySelector(".amount");
+          const needsLclMeasurements =
+            isLcl &&
+            ["RT", "W/M"].includes(unit) &&
+            rawRate !== "" &&
+            !Number.isFinite(lcl.wm);
+          amountCell.textContent = valid
             ? money(amount)
-            : "—";
+            : needsLclMeasurements
+              ? "Nhập CBM + KG"
+              : "—";
+          amountCell.title = needsLclMeasurements
+            ? "Nhập thể tích (CBM) và trọng lượng (KG) trong phần Thông tin hàng lẻ LCL."
+            : "";
           cost += amount;
           if (unit === "TEU" && !isLcl)
             unitDifference += rate * quantity * (teuFactor - 1);
@@ -784,6 +827,38 @@
         $("warnings").append(element);
       }
 
+      function clearSalesContactError(fieldId) {
+        const errorId = fieldId === "salesPhone"
+          ? "sales-phone-error"
+          : "sales-email-error";
+        $(errorId).hidden = true;
+        $(fieldId).setAttribute("aria-invalid", "false");
+        if ($("salesPhone").value.trim() || $("salesEmail").value.trim()) {
+          const otherId = fieldId === "salesPhone" ? "salesEmail" : "salesPhone";
+          if (!$(otherId).value.trim()) {
+            $(otherId).setAttribute("aria-invalid", "false");
+          }
+        }
+      }
+
+      function validateSalesContact(fieldId = null) {
+        const phone = $("salesPhone");
+        const email = $("salesEmail");
+        const phoneInvalid =
+          Boolean(phone.value.trim()) && !/^[0-9]{10}$/.test(phone.value);
+        const emailInvalid =
+          Boolean(email.value.trim()) && !email.checkValidity();
+        if (!fieldId || fieldId === "salesPhone") {
+          $("sales-phone-error").hidden = !phoneInvalid;
+          phone.setAttribute("aria-invalid", String(phoneInvalid));
+        }
+        if (!fieldId || fieldId === "salesEmail") {
+          $("sales-email-error").hidden = !emailInvalid;
+          email.setAttribute("aria-invalid", String(emailInvalid));
+        }
+        return { phoneInvalid, emailInvalid };
+      }
+
       function validateRequiredForQuote() {
         const required = [
           ["customer", "khách hàng"],
@@ -812,15 +887,15 @@
         }
         const contactMissing =
           !$("salesPhone").value.trim() && !$("salesEmail").value.trim();
-        const emailInvalid =
-          $("salesEmail").value.trim() && !$("salesEmail").checkValidity();
-        $("salesPhone").setAttribute("aria-invalid", String(contactMissing));
-        $("salesEmail").setAttribute(
-          "aria-invalid",
-          String(contactMissing || emailInvalid),
-        );
+        const { phoneInvalid, emailInvalid } = validateSalesContact();
         if (contactMissing) {
+          $("salesPhone").setAttribute("aria-invalid", "true");
+          $("salesEmail").setAttribute("aria-invalid", "true");
           missing.push("điện thoại hoặc email Sales");
+          firstInvalid ||= $("salesPhone");
+        }
+        if (phoneInvalid) {
+          missing.push("số điện thoại Sales gồm đúng 10 chữ số");
           firstInvalid ||= $("salesPhone");
         }
         if (emailInvalid) {
@@ -1510,7 +1585,11 @@
           Boolean(surcharge.confirmed) && surcharge.mode !== "unknown";
         $("fees").replaceChildren();
         record.items.forEach(addFeeRow);
+        previousShipmentType = $("shipmentType").value;
+        feeRowsByMode = { FCL: null, LCL: null };
         syncFeeUnitsForShipment();
+        clearSalesContactError("salesPhone");
+        clearSalesContactError("salesEmail");
         calculate();
       }
 
@@ -1675,7 +1754,11 @@
       $("surcharge-condition").addEventListener("input", () => {
         $("surcharge-confirmed").checked = false;
       });
-      $("shipmentType").addEventListener("change", syncFeeUnitsForShipment);
+      $("shipmentType").addEventListener("change", changeShipmentType);
+      for (const id of ["salesPhone", "salesEmail"]) {
+        $(id).addEventListener("input", () => clearSalesContactError(id));
+        $(id).addEventListener("blur", () => validateSalesContact(id));
+      }
       document.querySelector("main").addEventListener("input", calculate);
       document.querySelector("main").addEventListener("change", calculate);
       for (const [, name, units] of feeCatalog) {
@@ -1702,7 +1785,6 @@
       const compactScreen = window.matchMedia("(max-width: 550px)");
       function syncCompactPanels() {
         const desktop = !compactScreen.matches;
-        $("shipment-extra").open = desktop;
         document.querySelector(".export-options").open = desktop;
       }
       syncCompactPanels();
