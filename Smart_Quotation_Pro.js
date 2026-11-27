@@ -1785,6 +1785,7 @@
       const compactScreen = window.matchMedia("(max-width: 550px)");
       function syncCompactPanels() {
         const desktop = !compactScreen.matches;
+        if (desktop) $("shipment-extra").open = true;
         document.querySelector(".export-options").open = desktop;
       }
       syncCompactPanels();

@@ -312,18 +312,10 @@
 
       .compact-extra {
         margin-top: 12px;
-        padding: 0 10px;
-        border: 1px solid #d9e3ee;
-        border-radius: 9px;
-        background: #f8fbff;
       }
 
       .compact-extra > summary {
-        display: list-item;
-        padding: 10px 0;
-        color: #163b64;
-        font-weight: 700;
-        cursor: pointer;
+        display: none;
       }
 
       .compact-extra > .grid {

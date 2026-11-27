@@ -32,7 +32,8 @@
             <input id="pol" type="text" placeholder="Nhập cảng đi"
           /></label>
           <label
-            >POD – Cảng đến <input id="pod" type="text" placeholder="Nhập cảng đến"
+            >POD – Cảng đến
+            <input id="pod" type="text" placeholder="Nhập cảng đến"
           /></label>
           <label
             >Nhóm hàng hóa
@@ -76,30 +77,48 @@
           </label>
         </div>
         <details class="compact-extra" id="shipment-extra" open>
-          <summary>Điều kiện vận chuyển thêm</summary>
+          <summary>Điều kiện vận chuyển</summary>
           <div class="grid">
-            <label>Thời gian vận chuyển
-              <input id="transitTime" type="text" placeholder="7–8 ngày hoặc TBA" />
+            <label
+              >Thời gian vận chuyển
+              <input
+                id="transitTime"
+                type="text"
+                placeholder="Nhập thời gian vận chuyển"
+              />
             </label>
-            <label>Incoterms
+            <label
+              >Incoterms
               <select id="term">
-                <option>FOB</option><option>EXW</option><option>CIF</option>
-                <option>CFR</option><option>FCA</option><option>DAP</option>
+                <option>FOB</option>
+                <option>EXW</option>
+                <option>CIF</option>
+                <option>CFR</option>
+                <option>FCA</option>
+                <option>DAP</option>
                 <option>DDP</option>
               </select>
             </label>
-            <label>Phương thức giao nhận
+            <label
+              >Phương thức giao nhận
               <select id="mode">
-                <option>CY/CY</option><option>CY/CFS</option><option>CFS/CY</option>
-                <option>CFS/CFS</option><option>Door/Door</option>
-                <option>Door/CY</option><option>CY/Door</option>
-                <option>Door/CFS</option><option>CFS/Door</option>
+                <option>CY/CY</option>
+                <option>CY/CFS</option>
+                <option>CFS/CY</option>
+                <option>CFS/CFS</option>
+                <option>Door/Door</option>
+                <option>Door/CY</option>
+                <option>CY/Door</option>
+                <option>Door/CFS</option>
+                <option>CFS/Door</option>
               </select>
             </label>
-            <label>Số vận đơn (BL)
+            <label
+              >Số vận đơn (BL)
               <input id="bl" type="number" min="0" step="1" value="1" />
             </label>
-            <label>Số lô hàng
+            <label
+              >Số lô hàng
               <input id="shipment" type="number" min="1" step="1" value="1" />
             </label>
           </div>
@@ -155,8 +174,9 @@
               type="number"
               min="0"
               step="0.001"
-               placeholder="Nhập thể tích"
-          /><small>Khách hàng cung cấp</small></label>
+              placeholder="Nhập thể tích"
+            /><small>Khách hàng cung cấp</small></label
+          >
           <label
             >Trọng lượng (KG)
             <input
@@ -164,8 +184,9 @@
               type="number"
               min="0"
               step="0.01"
-               placeholder="Nhập trọng lượng"
-          /><small>Khách hàng cung cấp</small></label>
+              placeholder="Nhập trọng lượng"
+            /><small>Khách hàng cung cấp</small></label
+          >
           <label
             >Số kiện
             <input
@@ -173,16 +194,21 @@
               type="number"
               min="1"
               step="1"
-               placeholder="Nếu có"
-          /><small>Khách hàng cung cấp</small></label>
-          <label>Trọng lượng (MT)
+              placeholder="Nếu có"
+            /><small>Khách hàng cung cấp</small></label
+          >
+          <label
+            >Trọng lượng (MT)
             <output class="lcl-readonly" id="mt">—</output>
             <small>Tự động quy đổi</small>
           </label>
           <div class="lcl-wm-summary">
             <strong>Khối lượng tính cước (W/M – RT)</strong>
             <output id="wm">—</output>
-            <small>Nhập cả CBM và KG để tính RT = giá trị lớn hơn giữa CBM và KG ÷ 1.000.</small>
+            <small
+              >Nhập cả CBM và KG để tính RT = giá trị lớn hơn giữa CBM và KG ÷
+              1.000.</small
+            >
           </div>
         </div>
         <label class="teu-factor-field" id="teu-factor-field" hidden>
@@ -255,12 +281,29 @@
               placeholder="Số điện thoại liên hệ"
               aria-describedby="sales-phone-error"
             />
-            <small class="field-error" id="sales-phone-error" aria-live="polite" hidden>Số điện thoại cần đúng 10 chữ số.</small>
+            <small
+              class="field-error"
+              id="sales-phone-error"
+              aria-live="polite"
+              hidden
+              >Số điện thoại cần đúng 10 chữ số.</small
+            >
           </label>
           <label
             >Email
-            <input id="salesEmail" type="email" placeholder="Email công việc" aria-describedby="sales-email-error" />
-            <small class="field-error" id="sales-email-error" aria-live="polite" hidden>Email chưa đúng định dạng.</small>
+            <input
+              id="salesEmail"
+              type="email"
+              placeholder="Email công việc"
+              aria-describedby="sales-email-error"
+            />
+            <small
+              class="field-error"
+              id="sales-email-error"
+              aria-live="polite"
+              hidden
+              >Email chưa đúng định dạng.</small
+            >
           </label>
         </div>
         <p class="small sales-hint">
@@ -293,68 +336,68 @@
         </button>
         <div id="fee-extra">
           <p class="small fee-hint">
-            Gõ tên phí để xem gợi ý. Luôn đối chiếu đơn vị và số lượng với báo giá
-            nhà cung cấp.
+            Gõ tên phí để xem gợi ý. Luôn đối chiếu đơn vị và số lượng với báo
+            giá nhà cung cấp.
           </p>
-        <fieldset class="surcharge-panel">
-          <legend>Kiểm soát phụ phí phát sinh</legend>
-          <label class="surcharge-option">
-            <input type="radio" name="surcharge-mode" value="none" checked />
-            Không có điều kiện phụ phí phát sinh được ghi nhận
+          <fieldset class="surcharge-panel">
+            <legend>Kiểm soát phụ phí phát sinh</legend>
+            <label class="surcharge-option">
+              <input type="radio" name="surcharge-mode" value="none" checked />
+              Không có điều kiện phụ phí phát sinh được ghi nhận
+            </label>
+            <label class="surcharge-option">
+              <input type="radio" name="surcharge-mode" value="conditional" />
+              Có điều kiện phụ phí phát sinh
+            </label>
+            <div class="surcharge-details" id="surcharge-details" hidden>
+              <label
+                >Loại phụ phí
+                <select id="surcharge-type">
+                  <option value="">Chọn loại phụ phí</option>
+                  <option value="WRS">WRS</option>
+                  <option value="GRI">GRI</option>
+                  <option value="PSS">PSS</option>
+                  <option value="BAF">BAF</option>
+                  <option value="PCS">PCS</option>
+                  <option value="EBS">EBS</option>
+                  <option value="other">Khác</option>
+                </select>
+              </label>
+              <label
+                >Bên chịu trách nhiệm thanh toán
+                <select id="surcharge-payer">
+                  <option value="">Chọn bên thanh toán</option>
+                  <option value="customer">Khách hàng</option>
+                  <option value="company">U&amp;I Logistics</option>
+                  <option value="shared">Phân chia theo thỏa thuận</option>
+                </select>
+              </label>
+              <label
+                >Điều kiện áp dụng phụ phí
+                <textarea
+                  id="surcharge-condition"
+                  placeholder="Nhập điều kiện theo báo giá của hãng tàu..."
+                ></textarea>
+              </label>
+              <label class="check">
+                <input id="surcharge-confirmed" type="checkbox" />
+                Đã xác nhận điều kiện với khách hàng
+              </label>
+            </div>
+            <div
+              class="surcharge-status"
+              id="surcharge-status"
+              role="status"
+              aria-live="polite"
+            ></div>
+          </fieldset>
+          <label
+            >Ghi chú chung cho khách hàng
+            <textarea
+              id="notes"
+              placeholder="Các ghi chú khác ngoài điều kiện phụ phí"
+            ></textarea>
           </label>
-          <label class="surcharge-option">
-            <input type="radio" name="surcharge-mode" value="conditional" />
-            Có điều kiện phụ phí phát sinh
-          </label>
-          <div class="surcharge-details" id="surcharge-details" hidden>
-            <label
-              >Loại phụ phí
-              <select id="surcharge-type">
-                <option value="">Chọn loại phụ phí</option>
-                <option value="WRS">WRS</option>
-                <option value="GRI">GRI</option>
-                <option value="PSS">PSS</option>
-                <option value="BAF">BAF</option>
-                <option value="PCS">PCS</option>
-                <option value="EBS">EBS</option>
-                <option value="other">Khác</option>
-              </select>
-            </label>
-            <label
-              >Bên chịu trách nhiệm thanh toán
-              <select id="surcharge-payer">
-                <option value="">Chọn bên thanh toán</option>
-                <option value="customer">Khách hàng</option>
-                <option value="company">U&amp;I Logistics</option>
-                <option value="shared">Phân chia theo thỏa thuận</option>
-              </select>
-            </label>
-            <label
-              >Điều kiện áp dụng phụ phí
-              <textarea
-                id="surcharge-condition"
-                placeholder="Nhập điều kiện theo báo giá của hãng tàu..."
-              ></textarea>
-            </label>
-            <label class="check">
-              <input id="surcharge-confirmed" type="checkbox" />
-              Đã xác nhận điều kiện với khách hàng
-            </label>
-          </div>
-          <div
-            class="surcharge-status"
-            id="surcharge-status"
-            role="status"
-            aria-live="polite"
-          ></div>
-        </fieldset>
-        <label
-          >Ghi chú chung cho khách hàng
-          <textarea
-            id="notes"
-            placeholder="Các ghi chú khác ngoài điều kiện phụ phí"
-          ></textarea>
-        </label>
         </div>
         <div id="warnings" aria-live="polite"></div>
       </section>
@@ -449,10 +492,21 @@
           <span class="history-count" id="history-count"></span>
         </div>
         <div class="history-backup">
-          <button class="secondary" id="export-history" type="button">Xuất JSON</button>
-          <button class="secondary" id="import-history" type="button">Nhập JSON</button>
-          <input id="import-history-file" type="file" accept=".json,application/json" hidden />
-          <span>Xuất dữ liệu trên máy cũ, sau đó nhập tệp JSON trên máy mới.</span>
+          <button class="secondary" id="export-history" type="button">
+            Xuất JSON
+          </button>
+          <button class="secondary" id="import-history" type="button">
+            Nhập JSON
+          </button>
+          <input
+            id="import-history-file"
+            type="file"
+            accept=".json,application/json"
+            hidden
+          />
+          <span
+            >Xuất dữ liệu trên máy cũ, sau đó nhập tệp JSON trên máy mới.</span
+          >
         </div>
         <p id="history-transfer-status" role="status"></p>
         <div class="history-scroll">
