@@ -25,10 +25,8 @@
         "term",
         "mode",
         "shipmentType",
-        "expiry",
         "validityType",
         "quoteValidUntil",
-        "validityReason",
         "qty",
         "type",
         "teuFactor45",
@@ -692,22 +690,8 @@
 
         const today = new Date();
         today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
-        const expiry = $("expiry").value;
-        if (expiry && expiry < today.toISOString().slice(0, 10)) {
-          errors.push(
-            "Giá mua đã hết hiệu lực. Cần cập nhật trước khi xuất báo giá.",
-          );
-        }
-        if (!expiry) {
-          warnings.push("Chưa nhập ngày hết hiệu lực giá mua.");
-        }
-
         const saleExpiry = $("quoteValidUntil").value;
         const isDateValidity = $("validityType").value === "date";
-        const needsException =
-          isDateValidity && saleExpiry && expiry && saleExpiry > expiry;
-        $("validity-exception").hidden = !needsException;
-        $("validity-approval-wrap").hidden = !needsException;
         if (isDateValidity && !saleExpiry)
           warnings.push("Chưa nhập hiệu lực giá bán để xuất trên PDF.");
         if (
@@ -717,14 +701,6 @@
         ) {
           errors.push(
             "Hiệu lực giá bán đã qua; hãy cập nhật trước khi xuất PDF.",
-          );
-        }
-        if (
-          needsException &&
-          (!$("validityReason").value.trim() || !$("validityApproved").checked)
-        ) {
-          errors.push(
-            "Hiệu lực giá bán vượt giá mua: cần lý do và xác nhận phê duyệt ngoại lệ.",
           );
         }
         if (
@@ -804,7 +780,6 @@
               values: Object.fromEntries(
                 fields.map((field) => [field, $(field).value]),
               ),
-              validityApproved: $("validityApproved").checked,
               showQuoteTotal: $("showQuoteTotal").checked,
               surcharge,
               items,
@@ -866,7 +841,6 @@
           ["pol", "cảng đi (POL)"],
           ["pod", "cảng đến (POD)"],
           ["commodity", "nhóm hàng hóa"],
-          ["expiry", "hiệu lực giá mua"],
           ["salesName", "tên nhân viên Sales"],
         ];
         if ($("validityType").value === "date")
@@ -986,12 +960,11 @@
           surchargeText(),
           "Ghi chú chung: " + (values.notes || "Không có"),
           "Các khoản phí chưa được xác nhận không nằm trong tổng giá cố định.",
-          "Sales: " +
-            (values.salesName || "Chưa nhập") +
-            (values.salesRole ? " – " + values.salesRole : ""),
-          "Liên hệ: " +
-            [values.salesPhone, values.salesEmail].filter(Boolean).join(" | "),
-          "Văn phòng: Số 158 đường Ngô Gia Tử, phường Chanh Nghĩa, thành phố Thủ Dầu Một, tỉnh Bình Dương, Việt Nam",
+          "Tên nhân viên: " + (values.salesName || "Chưa nhập"),
+          ...(values.salesRole ? ["Chức danh: " + values.salesRole] : []),
+          ...(values.salesPhone ? ["Điện thoại: " + values.salesPhone] : []),
+          ...(values.salesEmail ? ["Email: " + values.salesEmail] : []),
+          "Văn phòng: Số 158 Ngô Gia Tự, phường Thủ Dầu Một, Thành phố Hồ Chí Minh, Việt Nam.",
           "www.unilogistics.vn",
         ].join("\n");
       }
@@ -1137,6 +1110,14 @@
           "Trân trọng,",
           "Best regards,",
         ]);
+        for (const [id, pair] of Object.entries({
+          "quote-sales-name-label": ["Tên", "Name"],
+          "quote-sales-role-label": ["Chức danh", "Title"],
+          "quote-sales-phone-label": ["Điện thoại", "Phone"],
+          "quote-sales-email-label": ["Email", "Email"],
+        })) {
+          $(id).textContent = translate(pair) + ":";
+        }
       }
 
       function renderPrintableQuote() {
@@ -1205,6 +1186,13 @@
         show("quote-sales-role", values.salesRole);
         show("quote-sales-phone", values.salesPhone);
         show("quote-sales-email", values.salesEmail);
+        for (const [id, value] of [
+          ["quote-sales-role", values.salesRole],
+          ["quote-sales-phone", values.salesPhone],
+          ["quote-sales-email", values.salesEmail],
+        ]) {
+          $(id).parentElement.hidden = !value;
+        }
         const surcharge = current.surcharge;
         const hasConditionalSurcharge = surcharge.mode === "conditional";
         $("quote-surcharge").hidden = !hasConditionalSurcharge;
@@ -1565,7 +1553,6 @@
         if (!record.values.vatMode) $("vatMode").value = "excluded";
         if (!record.values.quoteLanguage)
           $("quoteLanguage").value = "bilingual";
-        $("validityApproved").checked = Boolean(record.validityApproved);
         $("showQuoteTotal").checked = record.showQuoteTotal !== false;
         const surcharge = record.surcharge || {
           mode: record.risk ? "conditional" : "none",
@@ -1641,10 +1628,8 @@
             term: "FOB",
             mode: "CY/CY",
             shipmentType: "FCL",
-            expiry: "",
             validityType: "date",
             quoteValidUntil: "",
-            validityReason: "",
             qty: 1,
             type: "40HC",
             teuFactor45: "",
@@ -1774,7 +1759,6 @@
         "pol",
         "pod",
         "commodity",
-        "expiry",
         "salesName",
       ]) {
         $(id).required = true;

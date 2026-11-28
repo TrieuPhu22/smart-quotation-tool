@@ -226,7 +226,6 @@
           <strong id="teu"></strong>
         </div>
         <div class="grid validity-fields">
-          <label>Hiệu lực giá mua đến <input id="expiry" type="date" /></label>
           <label
             >Loại hiệu lực giá bán
             <select id="validityType">
@@ -237,21 +236,7 @@
           <label id="sale-validity-date"
             >Hiệu lực giá bán đến <input id="quoteValidUntil" type="date"
           /></label>
-          <label id="validity-exception" hidden
-            >Lý do giá bán vượt hiệu lực giá mua
-            <input
-              id="validityReason"
-              type="text"
-              placeholder="Nhập lý do phê duyệt nội bộ"
-          /></label>
         </div>
-        <label class="check" id="validity-approval-wrap" hidden
-          ><input id="validityApproved" type="checkbox" /> Đã được phê duyệt
-          ngoại lệ hiệu lực</label
-        >
-        <p class="small">
-          Hiệu lực giá mua phục vụ nội bộ; chỉ hiệu lực giá bán xuất trên PDF.
-        </p>
       </section>
 
       <section class="sales-panel" aria-labelledby="sales-heading">
@@ -537,8 +522,7 @@
           <div class="quote-company">
             <strong>U&amp;I LOGISTICS CORPORATION</strong>
             <div>
-              Văn phòng: Số 158 đường Ngô Gia Tử, phường Chanh Nghĩa, thành phố
-              Thủ Dầu Một, tỉnh Bình Dương, Việt Nam
+              Văn phòng: Số 158 Ngô Gia Tự, phường Thủ Dầu Một, Thành phố Hồ Chí Minh, Việt Nam.
             </div>
             <a href="https://www.unilogistics.vn">www.unilogistics.vn</a>
           </div>
@@ -645,10 +629,10 @@
           <div class="quote-sales">
             <span>Trân trọng / Best regards,</span
             ><strong>U&amp;I LOGISTICS CORPORATION</strong
-            ><strong id="quote-sales-name"></strong
-            ><span id="quote-sales-role"></span
-            ><span class="quote-contact" id="quote-sales-phone"></span
-            ><span class="quote-contact" id="quote-sales-email"></span>
+            ><span class="quote-sales-detail"><span id="quote-sales-name-label">Tên / Name:</span> <strong id="quote-sales-name"></strong></span
+            ><span class="quote-sales-detail"><span id="quote-sales-role-label">Chức danh / Title:</span> <span id="quote-sales-role"></span></span
+            ><span class="quote-sales-detail"><span id="quote-sales-phone-label">Điện thoại / Phone:</span> <span class="quote-contact" id="quote-sales-phone"></span></span
+            ><span class="quote-sales-detail"><span id="quote-sales-email-label">Email:</span> <span class="quote-contact" id="quote-sales-email"></span></span>
           </div>
           <div class="quote-web">www.unilogistics.vn</div>
         </footer>
