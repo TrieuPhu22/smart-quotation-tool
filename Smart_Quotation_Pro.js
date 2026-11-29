@@ -45,6 +45,67 @@
         "markup",
       ];
 
+      function containerLinesFromValues(values) {
+        return Array.isArray(values.containers) && values.containers.length
+          ? values.containers
+          : [{ qty: values.qty, type: values.type }];
+      }
+
+      function containerLines() {
+        return [
+          { qty: $("qty").value, type: $("type").value },
+          ...Array.from($("extra-containers").children, (row) => ({
+            qty: row.querySelector(".container-qty").value,
+            type: row.querySelector(".container-type").value,
+          })),
+        ];
+      }
+
+      function containerTotals(lines, factor45) {
+        return lines.reduce((total, line) => {
+          const qty = Number(line.qty);
+          const factor = getTeuFactor(line.type, factor45);
+          total.CONT += qty;
+          total.TEU += qty * factor;
+          return total;
+        }, { CONT: 0, TEU: 0 });
+      }
+
+      function addContainerRow(data = null) {
+        const row = document.createElement("div");
+        row.className = "grid container-extra-row";
+        const used = new Set(containerLines().map((line) => line.type));
+        const options = $("type").cloneNode(true);
+        options.removeAttribute("id");
+        options.className = "container-type";
+        options.setAttribute("aria-label", "Loại container bổ sung");
+        const nextType = Array.from(options.options).find((option) => !used.has(option.value));
+        options.value = data?.type || nextType?.value || options.value;
+        const quantity = document.createElement("input");
+        quantity.className = "container-qty";
+        quantity.type = "number";
+        quantity.min = "1";
+        quantity.step = "1";
+        quantity.value = data?.qty ?? "1";
+        const qtyLabel = document.createElement("label");
+        qtyLabel.textContent = "Số lượng container";
+        qtyLabel.append(quantity);
+        const typeLabel = document.createElement("label");
+        typeLabel.textContent = "Loại container";
+        typeLabel.append(options);
+        const remove = document.createElement("button");
+        remove.className = "secondary remove-container";
+        remove.type = "button";
+        remove.textContent = "Xóa loại này";
+        remove.addEventListener("click", () => {
+          row.remove();
+          calculate();
+        });
+        row.append(qtyLabel, typeLabel, remove);
+        $("extra-containers").append(row);
+        return row;
+      }
+
       const defaultFees = [
         ["Ocean Freight", 200, "CONT"],
         ["THC", 208, "CONT"],
@@ -473,20 +534,20 @@
             .classList.toggle("required-field", $(id).required);
         }
         $("fcl-fields").hidden = isLcl;
+        $("extra-containers").hidden = isLcl;
+        $("add-container").hidden = isLcl;
         $("lcl-fields").hidden = !isLcl;
         $("teu-summary").hidden = isLcl;
         $("sale-validity-date").hidden = $("validityType").value !== "date";
-        const quantity = Number($("qty").value);
+        const containers = containerLines();
+        const totals = containerTotals(containers, $("teuFactor45").value);
+        const quantity = totals.CONT;
         const billCount = Number($("bl").value);
         const shipmentCount = Number($("shipment").value);
         if (!Number.isSafeInteger(shipmentCount) || shipmentCount < 1 ||
             (billCount && (!Number.isSafeInteger(billCount) || billCount < 0))) {
           $("shipment-extra").open = true;
         }
-        const containerType = $("type").value;
-        const teuFactor = isLcl
-          ? 0
-          : getTeuFactor(containerType, $("teuFactor45").value);
         const lcl = lclMeasurements($("cbm").value, $("kg").value);
         $("mt").textContent = Number.isFinite(lcl.mt)
           ? lcl.mt.toFixed(3)
@@ -494,10 +555,10 @@
         $("wm").textContent = Number.isFinite(lcl.wm)
           ? lcl.wm.toFixed(3) + " RT"
           : "—";
-        $("teu-factor-field").hidden = isLcl || containerType !== "45HC";
+        $("teu-factor-field").hidden = isLcl || !containers.some((line) => line.type === "45HC");
         const counts = {
           CONT: isLcl ? NaN : quantity,
-          TEU: isLcl ? NaN : quantity * teuFactor,
+          TEU: isLcl ? NaN : totals.TEU,
           BL: billCount,
           SHIPMENT: shipmentCount,
           CBM: $("cbm").value === "" ? NaN : Number($("cbm").value),
@@ -516,18 +577,26 @@
           !Number.isSafeInteger(shipmentCount) ||
           shipmentCount < 1 ||
           (billCount && (!Number.isSafeInteger(billCount) || billCount < 0)) ||
-          (!isLcl && (!Number.isSafeInteger(quantity) || quantity < 1))
+          (!isLcl && containers.some((line) =>
+            line.qty === "" || !Number.isSafeInteger(Number(line.qty)) || Number(line.qty) < 1))
         ) {
           errors.push("Kiểm tra số container, vận đơn và lô hàng.");
         }
-        if (!isLcl && (!Number.isFinite(teuFactor) || teuFactor <= 0)) {
+        if (!isLcl && containers.some((line) => {
+          const factor = getTeuFactor(line.type, $("teuFactor45").value);
+          return !Number.isFinite(factor) || factor <= 0;
+        })) {
           errors.push(
-            containerType === "45HC"
+            containers.some((line) => line.type === "45HC")
               ? "Nhập hệ số TEU cho 45HC theo quy định của hãng tàu."
               : "Loại container chưa có quy tắc quy đổi TEU.",
           );
         }
-        $("teu").textContent = errors.length ? "—" : counts.TEU + " TEU";
+        if (!isLcl && new Set(containers.map((line) => line.type)).size !== containers.length) {
+          errors.push("Mỗi loại container chỉ nhập một dòng; hãy gộp số lượng cùng loại.");
+        }
+        $("teu").textContent = errors.length ? "—" :
+          counts.TEU.toLocaleString("vi-VN", { maximumFractionDigits: 2 }) + " TEU";
         if (
           isLcl &&
           (!Number.isFinite(counts.CBM) ||
@@ -670,7 +739,7 @@
             : "";
           cost += amount;
           if (unit === "TEU" && !isLcl)
-            unitDifference += rate * quantity * (teuFactor - 1);
+            unitDifference += rate * (totals.TEU - totals.CONT);
           items.push([name, rawRate, unit, reason, group, "", "", vatRaw]);
         }
 
@@ -777,9 +846,10 @@
         current = errors.length
           ? null
           : {
-              values: Object.fromEntries(
-                fields.map((field) => [field, $(field).value]),
-              ),
+               values: {
+                 ...Object.fromEntries(fields.map((field) => [field, $(field).value])),
+                 containers,
+               },
               showQuoteTotal: $("showQuoteTotal").checked,
               surcharge,
               items,
@@ -936,7 +1006,9 @@
                   lclMeasurements(values.cbm, values.kg).wm.toFixed(3) +
                     " RT",
                 ].join(" | ")
-              : values.qty + " x " + values.type),
+               : containerLinesFromValues(values)
+                   .map((line) => line.qty + " x " + line.type)
+                   .join(" + ")),
           ...(current.showQuoteTotal === false
             ? []
             : ["Tổng giá chào bán: " + money(current.sale)]),
@@ -944,7 +1016,8 @@
             ? []
             : [
                 "Bình quân: " +
-                  money(current.sale / Number(values.qty)) +
+                   money(current.sale / containerTotals(
+                     containerLinesFromValues(values), values.teuFactor45 || "").CONT) +
                   "/CONT",
               ]),
           "Hiệu lực báo giá: " +
@@ -971,15 +1044,13 @@
 
       function sellingLineItems() {
         const values = current.values;
-        const containerCount = Number(values.qty);
+        const totals = containerTotals(
+          containerLinesFromValues(values), values.teuFactor45 || "");
         const isLcl = values.shipmentType === "LCL";
         const lcl = lclMeasurements(values.cbm, values.kg);
         const counts = {
-          CONT: isLcl ? NaN : containerCount,
-          TEU: isLcl
-            ? NaN
-            : containerCount *
-              getTeuFactor(values.type, values.teuFactor45 || ""),
+          CONT: isLcl ? NaN : totals.CONT,
+          TEU: isLcl ? NaN : totals.TEU,
           BL: Number(values.bl),
           SHIPMENT: Number(values.shipment),
           CBM: Number(values.cbm),
@@ -1126,9 +1197,8 @@
         renderPrintLanguage(language);
         const isLcl = values.shipmentType === "LCL";
         const lcl = lclMeasurements(values.cbm, values.kg);
-        const containerCount = Number(values.qty);
-        const teu =
-          containerCount * getTeuFactor(values.type, values.teuFactor45 || "");
+        const lines = containerLinesFromValues(values);
+        const teu = containerTotals(lines, values.teuFactor45 || "").TEU;
         const show = (id, value) => {
           $(id).textContent = value || "—";
         };
@@ -1149,7 +1219,8 @@
         $("quote-container").parentElement.hidden = isLcl;
         $("quote-teu").parentElement.hidden = isLcl;
         $("quote-lcl-details").hidden = !isLcl;
-        show("quote-container", containerCount + " × " + values.type);
+        show("quote-container", lines.map((line) =>
+          line.qty + " × " + line.type).join(" + "));
         show(
           "quote-lcl",
           [
@@ -1546,6 +1617,13 @@
         for (const field of fields) {
           $(field).value = record.values[field] ?? "";
         }
+        const savedContainers = containerLinesFromValues(record.values);
+        if (savedContainers.length) {
+          $("qty").value = savedContainers[0].qty;
+          $("type").value = savedContainers[0].type;
+        }
+        $("extra-containers").replaceChildren();
+        savedContainers.slice(1).forEach(addContainerRow);
         if (!$("commodity").value) $("commodity").value = "General Cargo";
         if (!record.values.shipmentType) $("shipmentType").value = "FCL";
         if (!record.values.mode) $("mode").value = "CY/CY";
@@ -1632,6 +1710,7 @@
             quoteValidUntil: "",
             qty: 1,
             type: "40HC",
+            containers: [{ qty: 1, type: "40HC" }],
             teuFactor45: "",
             cbm: "",
             kg: "",
@@ -1740,6 +1819,11 @@
         $("surcharge-confirmed").checked = false;
       });
       $("shipmentType").addEventListener("change", changeShipmentType);
+      $("add-container").addEventListener("click", () => {
+        const row = addContainerRow();
+        row.querySelector(".container-qty").focus();
+        calculate();
+      });
       for (const id of ["salesPhone", "salesEmail"]) {
         $(id).addEventListener("input", () => clearSalesContactError(id));
         $(id).addEventListener("blur", () => validateSalesContact(id));

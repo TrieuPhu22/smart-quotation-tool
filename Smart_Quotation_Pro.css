@@ -112,6 +112,17 @@
       .validity-fields {
         margin-top: 12px;
       }
+      .container-extra-row {
+        margin-top: 10px;
+      }
+      .container-extra-row .remove-container {
+        grid-column: 1 / -1;
+        justify-self: start;
+        padding: 6px 10px;
+      }
+      .add-container {
+        margin-top: 10px;
+      }
       .lcl-card {
         padding: 16px;
         border: 1px solid #d7dbe1;
