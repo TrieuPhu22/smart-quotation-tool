@@ -766,6 +766,7 @@ function calculate() {
     const unitSelect = row.querySelector(".unit");
     const unit = unitSelect.value;
     const entry = feeByName.get(normalizeFeeName(name));
+    const rule = unitRule(entry, $("shipmentType").value);
     const grade = unitGrade(entry, $("shipmentType").value, unit);
     const feedback = row.querySelector(".unit-feedback");
     const reasonInput = row.querySelector(".unit-reason");
@@ -782,10 +783,15 @@ function calculate() {
     reasonInput.hidden = grade !== "C";
     row.querySelector(".unit-count-wrap").hidden = !manualCount;
     row.querySelector(".unit-label-wrap").hidden = unit !== "OTHER";
-    feedback.textContent = !entry || !unitRule(entry, $("shipmentType").value)
+    const suggestion = rule?.D.length
+      ? "Đơn vị gợi ý: " + rule.D.join(" hoặc ") + "."
+      : rule?.C.length
+        ? "Có thể chọn " + rule.C.join(", ") + " nếu có lý do."
+        : "";
+    feedback.textContent = !entry || !rule
       ? "Khoản phí chưa có quy tắc đơn vị; cần bổ sung vào ma trận."
-      : !unit ? "Chọn đơn vị có căn cứ theo báo giá gốc."
-      : grade === "X" ? "Đơn vị không phù hợp với khoản phí này."
+      : !unit ? suggestion
+      : grade === "X" ? "Đơn vị không phù hợp. " + suggestion
       : grade === "C" ? "Đơn vị cân nhắc: nhập lý do theo báo giá gốc."
       : "";
     unitSelect.setAttribute("aria-invalid", String(grade === "X" || !unit));
@@ -800,7 +806,7 @@ function calculate() {
       );
     }
     if (grade === "X") errors.push(name + ": đơn vị không có trong ma trận FCL/LCL.");
-    if (!unit && entry && unitRule(entry, $("shipmentType").value)) {
+    if (!unit && rule) {
       errors.push(name + ": cần chọn đơn vị tính phí.");
     }
     if (grade === "C" && !reason) errors.push(name + ": cần lý do cho đơn vị " + unit + ".");
