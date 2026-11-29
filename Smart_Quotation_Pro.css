@@ -191,7 +191,7 @@
         display: grid;
         grid-template-columns:
           minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr)
-          minmax(92px, 0.8fr) 34px;
+          minmax(125px, 0.8fr) 34px;
         gap: 9px;
         align-items: center;
       }
@@ -241,7 +241,7 @@
         grid-column: 4;
         grid-row: 1;
         text-align: right;
-        white-space: normal;
+        white-space: nowrap;
       }
       .fees-panel tbody td:nth-child(5) {
         grid-column: 5;
