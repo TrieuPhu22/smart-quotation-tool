@@ -742,61 +742,6 @@ function lclMeasurements(cbmRaw, kgRaw) {
   return { mt, wm };
 }
 
-function getSurchargeData() {
-  return {
-    mode: document.querySelector('input[name="surcharge-mode"]:checked').value,
-    type: $("surcharge-type").value,
-    payer: $("surcharge-payer").value,
-    condition: $("surcharge-condition").value.trim(),
-    confirmed: $("surcharge-confirmed").checked,
-  };
-}
-
-function validateSurcharge(surcharge, items, errors) {
-  $("surcharge-details").hidden = surcharge.mode !== "conditional";
-  const status = $("surcharge-status");
-  const hasNamedSurcharge = items.some(([name]) => {
-    const code = feeByName.get(normalizeFeeName(name))?.code;
-    return (
-      ["WRS", "GRI", "PSS", "BAF", "PCS", "EBS"].includes(code) ||
-      /\b(WRS|GRI|PSS|BAF|PCS|EBS)\b/i.test(name)
-    );
-  });
-
-  if (surcharge.mode === "none") {
-    if (hasNamedSurcharge) {
-      status.dataset.state = "error";
-      status.textContent =
-        "Danh sách phí có phụ phí phát sinh. Hãy kiểm tra và chọn trạng thái phụ phí phù hợp.";
-      errors.push(status.textContent);
-    } else {
-      status.dataset.state = "success";
-      status.textContent =
-        "Không có điều kiện phụ phí phát sinh được ghi nhận.";
-    }
-  } else if (surcharge.mode === "conditional") {
-    const missing = [];
-    if (!surcharge.type) missing.push("loại phụ phí");
-    if (!surcharge.payer) missing.push("bên thanh toán");
-    if (!surcharge.condition) missing.push("điều kiện áp dụng");
-    if (!surcharge.confirmed) missing.push("xác nhận với khách hàng");
-    if (missing.length) {
-      status.dataset.state = "warning";
-      status.textContent =
-        "Chưa hoàn tất xác nhận điều kiện phụ phí: " + missing.join(", ") + ".";
-      errors.push(status.textContent);
-    } else {
-      status.dataset.state = "success";
-      status.textContent = "Đã xác nhận điều kiện phụ phí với khách hàng.";
-    }
-  } else {
-    status.dataset.state = "warning";
-    status.textContent =
-      "Cần kiểm tra các lưu ý trong báo giá hãng tàu trước khi chào giá.";
-    errors.push(status.textContent);
-  }
-}
-
 function calculate() {
   syncMarkupEditors();
   const isLcl = $("shipmentType").value === "LCL";
@@ -1035,9 +980,6 @@ function calculate() {
     );
   }
 
-  const surcharge = getSurchargeData();
-  validateSurcharge(surcharge, items, errors);
-
   const today = new Date();
   today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
   const saleExpiry = $("quoteValidUntil").value;
@@ -1113,9 +1055,7 @@ function calculate() {
 
   $("warnings").replaceChildren();
   for (const message of new Set(errors)) {
-    if (message !== $("surcharge-status").textContent) {
-      showWarning(message, true);
-    }
+    showWarning(message, true);
   }
   for (const message of warnings) {
     showWarning(message, false);
@@ -1129,7 +1069,6 @@ function calculate() {
           containers,
         },
         showQuoteTotal: $("showQuoteTotal").checked,
-        surcharge,
         items,
         sale,
         baseSale,
@@ -1232,28 +1171,6 @@ function validateRequiredForQuote() {
 }
 
 // Quote text and browser history
-function surchargeText() {
-  const surcharge = current.surcharge;
-  if (surcharge.mode !== "conditional") {
-    return "Phụ phí phát sinh: Không có điều kiện phụ phí phát sinh được ghi nhận.";
-  }
-  const payerLabels = {
-    customer: "Khách hàng",
-    company: "U&I Logistics",
-    shared: "Phân chia theo thỏa thuận",
-  };
-  const type = surcharge.type === "other" ? "Khác" : surcharge.type;
-  return (
-    "Phụ phí " +
-    type +
-    ": " +
-    surcharge.condition +
-    " Bên thanh toán: " +
-    payerLabels[surcharge.payer] +
-    ". Chỉ nằm trong tổng giá khi có dòng phí tương ứng."
-  );
-}
-
 function quoteText() {
   const values = current.values;
   return [
@@ -1306,9 +1223,7 @@ function quoteText() {
         included: "Đã bao gồm",
         "per-charge": "Theo từng khoản phí",
       }[values.vatMode] || "Chưa bao gồm"),
-    surchargeText(),
     "Ghi chú chung: " + (values.notes || "Không có"),
-    "Các khoản phí chưa được xác nhận không nằm trong tổng giá cố định.",
     "Tên nhân viên: " + (values.salesName || "Chưa nhập"),
     ...(values.salesRole ? ["Chức danh: " + values.salesRole] : []),
     ...(values.salesPhone ? ["Điện thoại: " + values.salesPhone] : []),
@@ -1430,20 +1345,6 @@ function renderPrintLanguage(language) {
     "Điều kiện và ghi chú",
     "Terms and conditions",
   ]);
-  document.querySelector(".quote-surcharge h3").textContent = translate([
-    "Phụ phí phát sinh có điều kiện",
-    "Conditional surcharges",
-  ]);
-  const surchargeLabels = document.querySelectorAll(
-    ".quote-surcharge-grid span",
-  );
-  surchargeLabels[0].textContent = translate(["Loại phụ phí", "Surcharge"]);
-  surchargeLabels[1].textContent = translate(["Bên thanh toán", "Payable by"]);
-  document.querySelector(".quote-surcharge > p:last-child").textContent =
-    translate([
-      "Phụ phí chỉ nằm trong tổng giá khi được liệt kê thành dòng phí ở bảng trên.",
-      "A surcharge is included in the total only when listed as a charge above.",
-    ]);
   document.querySelector(".quote-thanks").textContent = translate([
     "Cảm ơn Quý khách hàng đã tin tưởng và tạo cơ hội để U&I Logistics được phục vụ.",
     "Thank you for the opportunity to serve you.",
@@ -1537,36 +1438,9 @@ function renderPrintableQuote() {
   ]) {
     $(id).parentElement.hidden = !value;
   }
-  const surcharge = current.surcharge;
-  const hasConditionalSurcharge = surcharge.mode === "conditional";
-  $("quote-surcharge").hidden = !hasConditionalSurcharge;
-  if (hasConditionalSurcharge) {
-    const payerLabels = {
-      customer: language === "en" ? "Customer" : "Khách hàng",
-      company: "U&I Logistics",
-      shared: language === "en" ? "As agreed" : "Phân chia theo thỏa thuận",
-    };
-    show(
-      "quote-surcharge-type",
-      surcharge.type === "other"
-        ? language === "en"
-          ? "Other"
-          : "Khác"
-        : surcharge.type,
-    );
-    show("quote-surcharge-payer", payerLabels[surcharge.payer]);
-    show("quote-surcharge-condition", surcharge.condition);
-  }
   show(
     "quote-notes",
-    values.notes.trim() ||
-      (hasConditionalSurcharge
-        ? language === "en"
-          ? "No additional remarks."
-          : "Không có ghi chú bổ sung."
-        : language === "en"
-          ? "No conditional surcharges recorded."
-          : "Không có điều kiện phụ phí phát sinh được ghi nhận."),
+    values.notes.trim() || (language === "en" ? "No additional remarks." : "Không có ghi chú bổ sung."),
   );
   show("quote-total", money(current.sale));
   const showTotal = current.showQuoteTotal !== false;
@@ -1576,8 +1450,8 @@ function renderPrintableQuote() {
   const vatTerms =
     values.vatMode === "included"
       ? [
-          "Giá bằng USD, đã bao gồm VAT; chưa bao gồm các khoản phí chưa được xác nhận.",
-          "Prices are in USD, VAT included; unconfirmed charges are excluded.",
+          "Giá bằng USD, đã bao gồm VAT.",
+          "Prices are in USD, VAT included.",
         ]
       : values.vatMode === "per-charge"
         ? [
@@ -1585,8 +1459,8 @@ function renderPrintableQuote() {
             "Prices are in USD; VAT is calculated using each charge's entered rate.",
           ]
         : [
-            "Giá bằng USD; chưa bao gồm VAT và các khoản phí chưa được xác nhận.",
-            "Prices are in USD; VAT and unconfirmed charges are excluded.",
+            "Giá bằng USD; chưa bao gồm VAT.",
+            "Prices are in USD; VAT excluded.",
           ];
   show(
     "quote-vat-terms",
@@ -1928,22 +1802,6 @@ function loadRecord(record) {
   if (!record.values.vatMode) $("vatMode").value = "excluded";
   if (!record.values.quoteLanguage) $("quoteLanguage").value = "bilingual";
   $("showQuoteTotal").checked = record.showQuoteTotal !== false;
-  const surcharge = record.surcharge || {
-    mode: record.risk ? "conditional" : "none",
-    type: "",
-    payer: "",
-    condition: "",
-    confirmed: false,
-  };
-  const mode = surcharge.mode === "none" ? "none" : "conditional";
-  document.querySelector(
-    'input[name="surcharge-mode"][value="' + mode + '"]',
-  ).checked = true;
-  $("surcharge-type").value = surcharge.type || "";
-  $("surcharge-payer").value = surcharge.payer || "";
-  $("surcharge-condition").value = surcharge.condition || "";
-  $("surcharge-confirmed").checked =
-    Boolean(surcharge.confirmed) && surcharge.mode !== "unknown";
   $("fees").replaceChildren();
   record.items.forEach(addFeeRow);
   previousShipmentType = $("shipmentType").value;
@@ -2022,13 +1880,6 @@ $("new-quote").addEventListener("click", () => {
       quoteLanguage: "en",
       markup: 10,
     },
-    surcharge: {
-      mode: "none",
-      type: "",
-      payer: "",
-      condition: "",
-      confirmed: false,
-    },
     items: [["", "", ""]],
   });
   activeQuoteCode = issueQuoteCode();
@@ -2105,14 +1956,6 @@ $("markup-number").addEventListener("input", () => {
 });
 $("markup-number").addEventListener("change", () => {
   $("markup-number").value = $("markup").value;
-});
-for (const id of ["surcharge-type", "surcharge-payer"]) {
-  $(id).addEventListener("change", () => {
-    $("surcharge-confirmed").checked = false;
-  });
-}
-$("surcharge-condition").addEventListener("input", () => {
-  $("surcharge-confirmed").checked = false;
 });
 $("shipmentType").addEventListener("change", changeShipmentType);
 $("add-container").addEventListener("click", () => {

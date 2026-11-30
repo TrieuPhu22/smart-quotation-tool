@@ -325,63 +325,11 @@
             Gõ tên phí để xem gợi ý. Luôn đối chiếu đơn vị và số lượng với báo
             giá nhà cung cấp.
           </p>
-          <fieldset class="surcharge-panel">
-            <legend>Kiểm soát phụ phí phát sinh</legend>
-            <label class="surcharge-option">
-              <input type="radio" name="surcharge-mode" value="none" checked />
-              Không có điều kiện phụ phí phát sinh được ghi nhận
-            </label>
-            <label class="surcharge-option">
-              <input type="radio" name="surcharge-mode" value="conditional" />
-              Có điều kiện phụ phí phát sinh
-            </label>
-            <div class="surcharge-details" id="surcharge-details" hidden>
-              <label
-                >Loại phụ phí
-                <select id="surcharge-type">
-                  <option value="">Chọn loại phụ phí</option>
-                  <option value="WRS">WRS</option>
-                  <option value="GRI">GRI</option>
-                  <option value="PSS">PSS</option>
-                  <option value="BAF">BAF</option>
-                  <option value="PCS">PCS</option>
-                  <option value="EBS">EBS</option>
-                  <option value="other">Khác</option>
-                </select>
-              </label>
-              <label
-                >Bên chịu trách nhiệm thanh toán
-                <select id="surcharge-payer">
-                  <option value="">Chọn bên thanh toán</option>
-                  <option value="customer">Khách hàng</option>
-                  <option value="company">U&amp;I Logistics</option>
-                  <option value="shared">Phân chia theo thỏa thuận</option>
-                </select>
-              </label>
-              <label
-                >Điều kiện áp dụng phụ phí
-                <textarea
-                  id="surcharge-condition"
-                  placeholder="Nhập điều kiện theo báo giá của hãng tàu..."
-                ></textarea>
-              </label>
-              <label class="check">
-                <input id="surcharge-confirmed" type="checkbox" />
-                Đã xác nhận điều kiện với khách hàng
-              </label>
-            </div>
-            <div
-              class="surcharge-status"
-              id="surcharge-status"
-              role="status"
-              aria-live="polite"
-            ></div>
-          </fieldset>
           <label
             >Ghi chú chung cho khách hàng
             <textarea
               id="notes"
-              placeholder="Các ghi chú khác ngoài điều kiện phụ phí"
+              placeholder="Ghi chú bổ sung cho khách hàng"
             ></textarea>
           </label>
         </div>
@@ -604,24 +552,6 @@
             </tr>
           </tfoot>
         </table>
-        <div class="quote-surcharge" id="quote-surcharge" hidden>
-          <h3>Phụ phí phát sinh có điều kiện</h3>
-          <div class="quote-surcharge-grid">
-            <div>
-              <span>Loại phụ phí</span
-              ><strong id="quote-surcharge-type"></strong>
-            </div>
-            <div>
-              <span>Bên thanh toán</span
-              ><strong id="quote-surcharge-payer"></strong>
-            </div>
-          </div>
-          <p id="quote-surcharge-condition"></p>
-          <p>
-            Phụ phí chỉ nằm trong tổng giá khi được liệt kê thành dòng phí ở
-            bảng trên.
-          </p>
-        </div>
         <div class="quote-terms">
           <h3>Điều kiện và ghi chú</h3>
           <p id="quote-notes"></p>

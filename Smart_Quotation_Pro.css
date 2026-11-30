@@ -548,70 +548,6 @@
         margin: 0;
       }
 
-      .surcharge-panel {
-        min-width: 0;
-        margin: 14px 0;
-        padding: 14px;
-        border: 1px solid #d7dbe1;
-        border-radius: 10px;
-      }
-
-      .surcharge-panel legend {
-        padding: 0 5px;
-        color: #20252b;
-        font-size: 14px;
-        font-weight: bold;
-      }
-
-      .surcharge-option {
-        display: flex;
-        align-items: flex-start;
-        gap: 8px;
-        margin: 9px 0;
-        color: #20252b;
-        cursor: pointer;
-      }
-
-      .surcharge-option input {
-        display: inline-block;
-        flex: none;
-        width: auto;
-        margin: 2px 0 0;
-        accent-color: #163b64;
-      }
-
-      .surcharge-details:not([hidden]) {
-        display: grid;
-        gap: 10px;
-        margin-top: 14px;
-      }
-
-      .surcharge-details .check {
-        margin: 2px 0;
-      }
-
-      .surcharge-status {
-        margin-top: 12px;
-        padding: 10px 12px;
-        border-radius: 8px;
-        font-size: 13px;
-      }
-
-      .surcharge-status[data-state="success"] {
-        background: #eaf7ef;
-        color: #187246;
-      }
-
-      .surcharge-status[data-state="warning"] {
-        background: #fff5e8;
-        color: #99540a;
-      }
-
-      .surcharge-status[data-state="error"] {
-        background: #fff0f0;
-        color: #ac3f3f;
-      }
-
       #warnings > div {
         margin-top: 10px;
         padding: 10px;
@@ -1004,34 +940,6 @@
 
         #fee-extra .fee-hint {
           margin: 2px 0 6px;
-          font-size: 11px;
-          line-height: 1.3;
-        }
-
-        #fee-extra .surcharge-panel {
-          margin: 7px 0;
-          padding: 8px 10px;
-        }
-
-        #fee-extra .surcharge-panel legend {
-          font-size: 12px;
-        }
-
-        #fee-extra .surcharge-option {
-          margin: 5px 0;
-          gap: 6px;
-          font-size: 11px;
-          line-height: 1.3;
-        }
-
-        #fee-extra .surcharge-details:not([hidden]) {
-          gap: 7px;
-          margin-top: 8px;
-        }
-
-        #fee-extra .surcharge-status {
-          margin-top: 7px;
-          padding: 6px 8px;
           font-size: 11px;
           line-height: 1.3;
         }
@@ -1514,29 +1422,16 @@
         .quote-table tfoot th {
           text-align: right;
         }
-        .quote-surcharge,
         .quote-terms {
           margin-top: 3mm;
           padding: 1.5mm 2mm;
           border: 1px solid #bbb;
           break-inside: avoid;
         }
-        .quote-surcharge h3,
         .quote-terms h3 {
           margin: 0 0 1mm;
           font-size: 8pt;
         }
-        .quote-surcharge-grid {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 2mm;
-        }
-        .quote-surcharge-grid span {
-          display: block;
-          color: #555;
-          font-size: 7pt;
-        }
-        .quote-surcharge p,
         .quote-terms p {
           margin: 0.5mm 0;
           white-space: pre-line;
