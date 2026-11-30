@@ -317,7 +317,6 @@
             <tbody id="fees"></tbody>
           </table>
         </div>
-        <datalist id="fee-suggestions"></datalist>
         <button class="secondary" id="add" type="button">
           + Thêm khoản phí
         </button>
@@ -411,6 +410,11 @@
           <span>0%</span><span>25%</span><span>50%</span><span>75%</span
           ><span>100%</span>
         </div>
+        <details class="markup-overrides">
+          <summary id="markup-overrides-summary">Markup riêng theo khoản phí</summary>
+          <p class="small markup-default-note">Để trống khoản phí nào thì khoản phí đó dùng tỷ lệ chung.</p>
+          <div id="markup-editors" class="markup-editor-list"></div>
+        </details>
         <div class="grid pricing-metrics">
           <div><small>Tổng giá vốn</small><strong id="cost"></strong></div>
           <div><small>Tổng giá bán</small><strong id="sale"></strong></div>

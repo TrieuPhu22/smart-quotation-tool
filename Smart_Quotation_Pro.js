@@ -403,6 +403,10 @@ function evaluateFeeAmount({ name, rawRate, count, grade, reason, unit, unitLabe
   return { valid, amount: valid ? rate * count : null };
 }
 
+function effectiveMarkup(raw, fallback) {
+  return raw === "" || raw == null ? fallback : Number(raw);
+}
+
 function configureUnitSelect(row, preferRecommended = false) {
   const entry = feeByName.get(normalizeFeeName(row.querySelector(".name").value));
   const rule = unitRule(entry, $("shipmentType").value);
@@ -416,7 +420,7 @@ function configureUnitSelect(row, preferRecommended = false) {
     row.querySelector(".unit-count").value = "";
     row.querySelector(".unit-label").value = "";
   }
-  row.querySelector(".rate").placeholder = selected ? "Nhập giá/" + selected : "Chọn đơn vị trước";
+  row.querySelector(".rate").placeholder = "Giá";
   return previous !== selected;
 }
 
@@ -455,26 +459,120 @@ function suggestedGroup(name) {
 // Nếu đơn vị thay đổi, xóa đơn giá cũ vì giá/CONT và giá/RT không tương đương.
 function selectSuggestedUnit(row) {
   row.querySelector(".rate").value = "";
+  if (row.markupControl) row.markupControl.value = "";
+  row.markupValue = "";
   row.querySelector(".unit-reason").value = "";
   row.querySelector(".unit-count").value = "";
   row.querySelector(".unit-label").value = "";
   configureUnitSelect(row, true);
 }
 
-function addFeeRow(
-  data = ["", "", $("shipmentType").value === "LCL" ? "RT" : "CONT"],
-) {
+// Ô trống hiện toàn bộ tên phí; khi gõ thì chỉ hiện các tên khớp.
+const feeSuggestionPopup = document.createElement("div");
+feeSuggestionPopup.className = "fee-suggestion-popup";
+feeSuggestionPopup.setAttribute("role", "listbox");
+feeSuggestionPopup.hidden = true;
+document.body.append(feeSuggestionPopup);
+let feeSuggestionInput = null;
+let feeSuggestionMatches = [];
+let feeSuggestionIndex = -1;
+let feeSuggestionPointerInside = false;
+let suppressFeeSuggestionFocus = false;
+
+feeSuggestionPopup.addEventListener("pointerdown", (event) => {
+  feeSuggestionPointerInside = true;
+  if (event.pointerType === "mouse") event.preventDefault();
+});
+feeSuggestionPopup.addEventListener("pointerup", () => {
+  setTimeout(() => { feeSuggestionPointerInside = false; }, 0);
+});
+feeSuggestionPopup.addEventListener("pointercancel", () => {
+  feeSuggestionPointerInside = false;
+});
+document.addEventListener("pointerdown", (event) => {
+  if (!feeSuggestionPopup.hidden &&
+    !feeSuggestionPopup.contains(event.target) &&
+    event.target !== feeSuggestionInput) hideFeeSuggestions();
+});
+
+function hideFeeSuggestions() {
+  if (feeSuggestionInput) feeSuggestionInput.setAttribute("aria-expanded", "false");
+  feeSuggestionInput = null;
+  feeSuggestionMatches = [];
+  feeSuggestionIndex = -1;
+  feeSuggestionPointerInside = false;
+  feeSuggestionPopup.hidden = true;
+  feeSuggestionPopup.replaceChildren();
+}
+
+function chooseFeeSuggestion(index) {
+  const input = feeSuggestionInput;
+  const match = feeSuggestionMatches[index];
+  if (!input || !match) return;
+  input.value = match[1];
+  hideFeeSuggestions();
+  selectSuggestedUnit(input.closest("tr"));
+  calculate();
+  suppressFeeSuggestionFocus = true;
+  input.focus();
+  suppressFeeSuggestionFocus = false;
+}
+
+function showFeeSuggestions(input) {
+  const query = normalizeFeeName(input.value);
+  feeSuggestionMatches = feeCatalog.filter(([code, name]) =>
+    feeUnitRules[code] &&
+    (!query || normalizeFeeName(name).includes(query) || normalizeFeeName(code).includes(query))
+  );
+  if (!feeSuggestionMatches.length) {
+    hideFeeSuggestions();
+    return;
+  }
+  feeSuggestionInput = input;
+  feeSuggestionIndex = -1;
+  feeSuggestionPopup.replaceChildren();
+  feeSuggestionMatches.forEach(([, name], index) => {
+    const option = document.createElement("button");
+    option.type = "button";
+    option.setAttribute("role", "option");
+    option.textContent = name;
+    option.addEventListener("click", () => chooseFeeSuggestion(index));
+    feeSuggestionPopup.append(option);
+  });
+  const rect = input.getBoundingClientRect();
+  feeSuggestionPopup.hidden = false;
+  feeSuggestionPopup.style.width = Math.max(rect.width, 220) + "px";
+  feeSuggestionPopup.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - feeSuggestionPopup.offsetWidth - 8)) + "px";
+  feeSuggestionPopup.style.top = (rect.bottom + feeSuggestionPopup.offsetHeight > window.innerHeight
+    ? Math.max(8, rect.top - feeSuggestionPopup.offsetHeight)
+    : rect.bottom) + "px";
+  input.setAttribute("aria-expanded", "true");
+}
+
+function moveFeeSuggestion(direction) {
+  const options = Array.from(feeSuggestionPopup.children);
+  feeSuggestionIndex = feeSuggestionIndex < 0
+    ? (direction > 0 ? 0 : options.length - 1)
+    : (feeSuggestionIndex + direction + options.length) % options.length;
+  options.forEach((option, index) => {
+    option.classList.toggle("active", index === feeSuggestionIndex);
+    option.setAttribute("aria-selected", String(index === feeSuggestionIndex));
+  });
+  options[feeSuggestionIndex].scrollIntoView({ block: "nearest" });
+}
+
+function addFeeRow(data = ["", "", ""]) {
   const row = document.createElement("tr");
   row.innerHTML = `
     <td><span class="fee-name-caption">Khoản phí</span>
-      <input class="name" type="text" list="fee-suggestions"
-      autocomplete="off" aria-label="Khoản phí">
+      <input class="name" type="text" autocomplete="off"
+      role="combobox" aria-autocomplete="list" aria-expanded="false" aria-label="Khoản phí">
       <label class="fee-vat-wrap" hidden>Thuế suất VAT (%) <input class="fee-vat" type="number" min="0" max="100" step="0.01" placeholder="Nhập theo hóa đơn"></label></td>
     <td><input class="rate" type="number" min="0" step="0.01" aria-label="Đơn giá USD"></td>
     <td>
       <span class="fee-unit-caption">Đơn vị</span>
       <select class="unit" aria-label="Đơn vị">
-        <option value="">Chọn đơn vị</option>
+        <option value="">Chọn</option>
         <option>CONT</option>
         <option>TEU</option>
         <option>BL</option>
@@ -509,16 +607,40 @@ function addFeeRow(
   row.querySelector(".unit-label").value = data[5] || "";
   row.querySelector(".unit-count").value = data[6] || "";
   row.querySelector(".fee-vat").value = data[7] || "";
+  row.markupValue = data[8] ?? "";
   configureUnitSelect(row);
-  row
-    .querySelector(".name")
-    .addEventListener("input", () => selectSuggestedUnit(row));
+  const nameInput = row.querySelector(".name");
+  nameInput.addEventListener("input", (event) => {
+    selectSuggestedUnit(row);
+    calculate();
+    showFeeSuggestions(nameInput);
+    event.stopPropagation();
+  });
+  nameInput.addEventListener("focus", () => {
+    if (!suppressFeeSuggestionFocus) showFeeSuggestions(nameInput);
+  });
+  nameInput.addEventListener("click", () => showFeeSuggestions(nameInput));
+  nameInput.addEventListener("keydown", (event) => {
+    if (feeSuggestionInput !== nameInput || feeSuggestionPopup.hidden) return;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      moveFeeSuggestion(event.key === "ArrowDown" ? 1 : -1);
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      chooseFeeSuggestion(feeSuggestionIndex < 0 ? 0 : feeSuggestionIndex);
+    } else if (event.key === "Escape") {
+      hideFeeSuggestions();
+    }
+  });
+  nameInput.addEventListener("blur", () => {
+    if (!feeSuggestionPointerInside) hideFeeSuggestions();
+  });
   row.querySelector(".unit").addEventListener("change", () => {
     row.querySelector(".rate").value = "";
     row.querySelector(".unit-reason").value = "";
     row.querySelector(".unit-label").value = "";
     row.querySelector(".unit-count").value = "";
-    row.querySelector(".rate").placeholder = "Nhập giá/" + row.querySelector(".unit").value;
+    row.querySelector(".rate").placeholder = "Giá";
   });
   row.querySelector(".remove").addEventListener("click", () => {
     row.remove();
@@ -539,8 +661,47 @@ function readFeeRows() {
     fee[5] = row.querySelector(".unit-label").value;
     fee[6] = row.querySelector(".unit-count").value;
     fee[7] = row.querySelector(".fee-vat").value;
+    fee[8] = row.markupControl?.value ?? row.markupValue ?? "";
     return fee;
   });
+}
+
+function syncMarkupEditors() {
+  const rows = Array.from($("fees").rows);
+  const list = $("markup-editors");
+  const editors = Array.from(list.children);
+  if (editors.length !== rows.length || editors.some((editor, index) => editor.feeRow !== rows[index])) {
+    list.replaceChildren();
+    rows.forEach((row) => {
+      const label = document.createElement("label");
+      label.className = "fee-markup-editor";
+      label.feeRow = row;
+      const name = document.createElement("span");
+      name.className = "fee-markup-name";
+      const input = document.createElement("input");
+      input.className = "fee-markup";
+      input.type = "number";
+      input.min = "0";
+      input.max = "100";
+      input.step = "0.01";
+      input.placeholder = "Chung";
+      input.value = row.markupControl?.value ?? row.markupValue ?? "";
+      input.addEventListener("input", () => { row.markupValue = input.value; });
+      row.markupControl = input;
+      label.append(name, input);
+      list.append(label);
+    });
+  }
+  rows.forEach((row, index) => {
+    const name = row.querySelector(".name").value.trim() || "Khoản phí chưa đặt tên";
+    const input = row.markupControl;
+    list.children[index].querySelector(".fee-markup-name").textContent = `${index + 1}. ${name} (%)`;
+    input.setAttribute("aria-label", `Markup riêng cho ${name}`);
+  });
+  const count = rows.filter((row) => row.markupControl.value !== "").length;
+  $("markup-overrides-summary").textContent = count
+    ? `Markup riêng theo khoản phí (${count})`
+    : "Markup riêng theo khoản phí";
 }
 
 function changeShipmentType() {
@@ -637,6 +798,7 @@ function validateSurcharge(surcharge, items, errors) {
 }
 
 function calculate() {
+  syncMarkupEditors();
   const isLcl = $("shipmentType").value === "LCL";
   $("cbm").required = isLcl;
   $("kg").required = isLcl;
@@ -758,6 +920,8 @@ function calculate() {
       );
   }
   const vatMode = $("vatMode").value;
+  const markup = Number($("markup").value);
+  let profit = 0;
 
   for (const row of $("fees").rows) {
     const name = row.querySelector(".name").value.trim();
@@ -779,6 +943,15 @@ function calculate() {
     const group = suggestedGroup(name);
     const vatRaw = row.querySelector(".fee-vat").value;
     const vatRate = vatRaw === "" ? null : Number(vatRaw);
+    const markupInput = row.markupControl;
+    const markupRaw = markupInput.value;
+    const lineMarkup = effectiveMarkup(markupRaw, markup);
+    const validMarkup = !markupInput.validity.badInput &&
+      Number.isFinite(lineMarkup) && lineMarkup >= 0 && lineMarkup <= 100;
+    markupInput.setAttribute("aria-invalid", String(!validMarkup));
+    if (!validMarkup) {
+      errors.push(name + ": Markup riêng phải từ 0% đến 100%.");
+    }
     row.querySelector(".fee-vat-wrap").hidden = vatMode !== "per-charge";
     reasonInput.hidden = grade !== "C";
     row.querySelector(".unit-count-wrap").hidden = !manualCount;
@@ -788,13 +961,14 @@ function calculate() {
       : rule?.C.length
         ? "Có thể chọn " + rule.C.join(", ") + " nếu có lý do."
         : "";
-    feedback.textContent = !entry || !rule
+    feedback.textContent = !name ? ""
+      : !entry || !rule
       ? "Khoản phí chưa có quy tắc đơn vị; cần bổ sung vào ma trận."
       : !unit ? suggestion
       : grade === "X" ? "Đơn vị không phù hợp. " + suggestion
       : grade === "C" ? "Đơn vị cân nhắc: nhập lý do theo báo giá gốc."
       : "";
-    unitSelect.setAttribute("aria-invalid", String(grade === "X" || !unit));
+    unitSelect.setAttribute("aria-invalid", String(Boolean(name) && (grade === "X" || !unit)));
     const { valid, amount } = evaluateFeeAmount({
       name, rawRate, count, grade, reason, unit, unitLabel,
     });
@@ -805,7 +979,7 @@ function calculate() {
         "Kiểm tra tên, đơn giá, đơn vị và số lượng tính phí của tất cả khoản phí.",
       );
     }
-    if (grade === "X") errors.push(name + ": đơn vị không có trong ma trận FCL/LCL.");
+    if (name && grade === "X") errors.push(name + ": đơn vị không có trong ma trận FCL/LCL.");
     if (!unit && rule) {
       errors.push(name + ": cần chọn đơn vị tính phí.");
     }
@@ -844,9 +1018,10 @@ function calculate() {
       ? "Nhập thể tích (CBM) và trọng lượng (KG) trong phần Thông tin hàng lẻ LCL."
       : "";
     cost += amount ?? 0;
+    if (valid && validMarkup) profit += amount * lineMarkup / 100;
     if (valid && unit === "TEU" && !isLcl)
       unitDifference += rate * (totals.TEU - totals.CONT);
-    items.push([name, rawRate, unit, reason, group, unitLabel, manualCount ? countInput.value : "", vatRaw]);
+    items.push([name, rawRate, unit, reason, group, unitLabel, manualCount ? countInput.value : "", vatRaw, markupRaw]);
   }
 
   if (items.length === 0) {
@@ -896,9 +1071,7 @@ function calculate() {
   }
 
   // Minh họa thuật toán thiết lập giá bán và xác định lợi nhuận.
-  // Markup tính trên giá vốn; lợi nhuận gộp dự kiến = giá vốn x tỷ lệ markup.
-  const markup = Number($("markup").value);
-  const profit = (cost * markup) / 100;
+  // Mỗi dòng dùng Markup riêng nếu có; dòng còn lại dùng mức chung.
   const baseSale = cost + profit;
   // Nếu VAT được nhập riêng cho từng khoản phí, cộng VAT sau giá bán trước thuế.
   const vat =
@@ -908,7 +1081,7 @@ function calculate() {
           const lineVat =
             (Number(item[1]) *
               rawCount *
-              (1 + markup / 100) *
+              (1 + effectiveMarkup(item[8], markup) / 100) *
               Number(item[7])) /
             100;
           return (
@@ -1163,17 +1336,19 @@ function sellingLineItems() {
     "W/M": isLcl ? lcl.wm : NaN,
     RT: isLcl ? lcl.wm : NaN,
   };
-  const multiplier = 1 + Number(values.markup) / 100;
-  const lines = current.items.map(([name, rate, unit, , , unitLabel, manualCount, vatRaw]) => ({
-    name,
-    unit: unit === "OTHER" ? unitLabel : unit,
-    group: suggestedGroup(name),
-    vatRate: vatRaw == null || vatRaw === "" ? null : Number(vatRaw),
-    quantity: manualCount === "" ? counts[unit] : Number(manualCount),
-    unitRate: Number(rate) * multiplier,
-    exactCents: Number(rate) *
-      (manualCount === "" ? counts[unit] : Number(manualCount)) * multiplier * 100,
-  }));
+  const lines = current.items.map(([name, rate, unit, , , unitLabel, manualCount, vatRaw, markupRaw]) => {
+    const quantity = manualCount === "" ? counts[unit] : Number(manualCount);
+    const multiplier = 1 + effectiveMarkup(markupRaw, Number(values.markup)) / 100;
+    return {
+      name,
+      unit: unit === "OTHER" ? unitLabel : unit,
+      group: suggestedGroup(name),
+      vatRate: vatRaw == null || vatRaw === "" ? null : Number(vatRaw),
+      quantity,
+      unitRate: Number(rate) * multiplier,
+      exactCents: Number(rate) * quantity * multiplier * 100,
+    };
+  });
 
   // Distribute rounding cents so printed rows add up to the displayed total.
   const cents = lines.map((line) => Math.floor(line.exactCents));
@@ -1854,7 +2029,7 @@ $("new-quote").addEventListener("click", () => {
       condition: "",
       confirmed: false,
     },
-    items: [["", "", "CONT"]],
+    items: [["", "", ""]],
   });
   activeQuoteCode = issueQuoteCode();
   calculate();
@@ -1951,12 +2126,6 @@ for (const id of ["salesPhone", "salesEmail"]) {
 }
 document.querySelector("main").addEventListener("input", calculate);
 document.querySelector("main").addEventListener("change", calculate);
-for (const [code, name] of feeCatalog) {
-  if (!feeUnitRules[code]) continue;
-  const option = document.createElement("option");
-  option.value = name;
-  $("fee-suggestions").append(option);
-}
 defaultFees.forEach(addFeeRow);
 for (const id of [
   "customer",
