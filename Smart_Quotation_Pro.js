@@ -943,21 +943,13 @@ function calculate() {
       : rule?.C.length
         ? "Có thể chọn " + rule.C.join(", ") + " nếu có lý do."
         : "";
-    const bkReminder = entry?.code === "BK" && !isLcl
-      ? unit === "TEU"
-        ? "Hãy xác nhận đơn\u00a0giá/TEU của hãng tàu."
-        : unit === "CONT"
-          ? "Hãy xác nhận đơn\u00a0giá/CONT của hãng tàu."
-          : ""
-      : "";
     feedback.textContent = !name ? ""
       : !entry || !rule
       ? "Khoản phí chưa có quy tắc đơn vị; cần bổ sung vào ma trận."
       : !unit ? suggestion
       : grade === "X" ? "Đơn vị không phù hợp. " + suggestion
       : grade === "C" ? "Đơn vị cân nhắc: nhập lý do theo báo giá gốc."
-      : bkReminder;
-    feedback.dataset.kind = bkReminder && grade === "D" ? "advisory" : "";
+      : "";
     unitSelect.setAttribute("aria-invalid", String(Boolean(name) && (grade === "X" || !unit)));
     const { valid, amount } = evaluateFeeAmount({
       name, rawRate, count, grade, reason, unit, unitLabel,
