@@ -262,6 +262,7 @@
       @media (min-width: 851px) {
         .fees-panel .unit-feedback[data-kind="advisory"] {
           width: 260px;
+          white-space: nowrap;
         }
       }
       [aria-invalid="true"] {

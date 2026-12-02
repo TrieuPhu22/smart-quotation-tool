@@ -911,9 +911,9 @@ function calculate() {
         : "";
     const bkReminder = entry?.code === "BK" && !isLcl
       ? unit === "TEU"
-        ? "Hãy xác nhận báo giá hãng tàu ghi đơn\u00a0giá/TEU."
+        ? "Hãy xác nhận đơn\u00a0giá/TEU của hãng tàu."
         : unit === "CONT"
-          ? "Hãy xác nhận báo giá hãng tàu ghi đơn\u00a0giá/CONT."
+          ? "Hãy xác nhận đơn\u00a0giá/CONT của hãng tàu."
           : ""
       : "";
     feedback.textContent = !name ? ""
@@ -975,7 +975,7 @@ function calculate() {
       : "";
     cost += amount ?? 0;
     if (valid && validMarkup) profit += amount * lineMarkup / 100;
-    if (valid && !isLcl && rule?.D.includes("TEU") && rule?.D.includes("CONT")) {
+    if (valid && !isLcl && entry?.code === "BK") {
       const difference = rate * (totals.TEU - totals.CONT);
       if (unit === "TEU") teuToContDifference += difference;
       if (unit === "CONT") contToTeuDifference += difference;
@@ -1059,14 +1059,14 @@ function calculate() {
   $("preview-code").textContent = activeQuoteCode || "Cấp khi lưu/in";
   updateQuoteDatePreview();
 
-  // So sánh hai cách tính chỉ cho các phí FCL cho phép cả TEU và CONT.
+  // Chỉ cảnh báo theo đơn vị đang chọn của BK; các phí khác không cộng vào chênh lệch này.
   // Đặt cảnh báo sau các lưu ý khác để nó nằm cuối mục 02.
   if (teuToContDifference > 0) {
-    warnings.push("Cảnh báo chênh lệch đơn vị: Nếu nhầm các phí TEU thành CONT, giá vốn sẽ bị tính thiếu " +
+    warnings.push("Cảnh báo chênh lệch đơn vị BK: Nếu nhầm TEU thành CONT, giá vốn sẽ bị tính thiếu " +
       money(teuToContDifference) + ".");
   }
   if (contToTeuDifference > 0) {
-    warnings.push("Cảnh báo chênh lệch đơn vị: Nếu nhầm các phí CONT thành TEU, giá vốn sẽ bị tính dư " +
+    warnings.push("Cảnh báo chênh lệch đơn vị BK: Nếu nhầm CONT thành TEU, giá vốn sẽ bị tính dư " +
       money(contToTeuDifference) + ".");
   }
   $("warnings").replaceChildren();
