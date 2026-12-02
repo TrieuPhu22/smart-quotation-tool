@@ -183,6 +183,7 @@ const feeCatalog = [
   ["EXP_LIC", "Export License Service", ["SHIPMENT"]],
   ["OF", "Ocean Freight", ["CONT", "TEU"]],
   ["BAF", "Bunker Adjustment Factor", ["CONT", "TEU"]],
+  ["BK", "Bunker (BK)", ["TEU", "CONT"]],
   ["CAF", "Currency Adjustment Factor", ["CONT", "TEU"]],
   ["LSS", "Low Sulphur Surcharge", ["CONT", "TEU"]],
   ["EBS", "Emergency Bunker Surcharge", ["CONT", "TEU"]],
@@ -308,6 +309,7 @@ const feeUnitRules = Object.freeze({
   EXP_LIC: {"FCL":{"D":["SHIPMENT","DOC"],"C":["BL","SET","OTHER"]},"LCL":{"D":["SHIPMENT","DOC"],"C":["BL","SET","OTHER"]}},
   OF: {"FCL":{"D":["CONT","TEU"],"C":["OTHER"]},"LCL":{"D":["RT","W/M"],"C":["CBM","KG","OTHER"]}},
   BAF: {"FCL":{"D":["CONT","TEU"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":["RT","W/M"],"C":["SHIPMENT","CBM","KG","OTHER"]}},
+  BK: {"FCL":{"D":["TEU","CONT"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":["RT","W/M"],"C":["SHIPMENT","CBM","KG","OTHER"]}},
   CAF: {"FCL":{"D":["CONT","TEU"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":["RT","W/M"],"C":["SHIPMENT","CBM","KG","OTHER"]}},
   LSS: {"FCL":{"D":["CONT","TEU"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":["RT","W/M"],"C":["SHIPMENT","CBM","KG","OTHER"]}},
   EBS: {"FCL":{"D":["CONT","TEU"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":["RT","W/M"],"C":["SHIPMENT","CBM","KG","OTHER"]}},
@@ -434,7 +436,7 @@ const feeGroups = [
 ];
 function suggestedGroup(name) {
   const code = feeByName.get(normalizeFeeName(name))?.code || "";
-  if (["OF", "BAF", "CAF", "LSS", "EBS", "PSS", "WRS", "GRI"].includes(code))
+  if (["OF", "BAF", "BK", "CAF", "LSS", "EBS", "PSS", "WRS", "GRI"].includes(code))
     return "ocean";
   if (
     /^(DTHC|DO|DDOC|DHAND|DCUS|DTRUCK|UNSTUFF|EMPTY_RET|DEPOT|DINSP|IMP_LIC|QUAR)$/.test(
@@ -793,7 +795,8 @@ function calculate() {
   const warnings = [];
   const items = [];
   let cost = 0;
-  let unitDifference = 0;
+  let teuToContDifference = 0;
+  let contToTeuDifference = 0;
 
   if (
     !Number.isSafeInteger(shipmentCount) ||
@@ -906,13 +909,21 @@ function calculate() {
       : rule?.C.length
         ? "Có thể chọn " + rule.C.join(", ") + " nếu có lý do."
         : "";
+    const bkReminder = entry?.code === "BK" && !isLcl
+      ? unit === "TEU"
+        ? "Hãy xác nhận báo giá hãng tàu ghi đơn\u00a0giá/TEU."
+        : unit === "CONT"
+          ? "Hãy xác nhận báo giá hãng tàu ghi đơn\u00a0giá/CONT."
+          : ""
+      : "";
     feedback.textContent = !name ? ""
       : !entry || !rule
       ? "Khoản phí chưa có quy tắc đơn vị; cần bổ sung vào ma trận."
       : !unit ? suggestion
       : grade === "X" ? "Đơn vị không phù hợp. " + suggestion
       : grade === "C" ? "Đơn vị cân nhắc: nhập lý do theo báo giá gốc."
-      : "";
+      : bkReminder;
+    feedback.dataset.kind = bkReminder && grade === "D" ? "advisory" : "";
     unitSelect.setAttribute("aria-invalid", String(Boolean(name) && (grade === "X" || !unit)));
     const { valid, amount } = evaluateFeeAmount({
       name, rawRate, count, grade, reason, unit, unitLabel,
@@ -964,22 +975,17 @@ function calculate() {
       : "";
     cost += amount ?? 0;
     if (valid && validMarkup) profit += amount * lineMarkup / 100;
-    if (valid && unit === "TEU" && !isLcl)
-      unitDifference += rate * (totals.TEU - totals.CONT);
+    if (valid && !isLcl && rule?.D.includes("TEU") && rule?.D.includes("CONT")) {
+      const difference = rate * (totals.TEU - totals.CONT);
+      if (unit === "TEU") teuToContDifference += difference;
+      if (unit === "CONT") contToTeuDifference += difference;
+    }
     items.push([name, rawRate, unit, reason, group, unitLabel, manualCount ? countInput.value : "", vatRaw, markupRaw]);
   }
 
   if (items.length === 0) {
     errors.push("Cần ít nhất một khoản phí.");
   }
-  if (unitDifference > 0) {
-    warnings.push(
-      "Cảnh báo chênh lệch đơn vị: Nếu nhầm các phí TEU thành CONT, giá vốn sẽ bị tính thiếu " +
-        money(unitDifference) +
-        ".",
-    );
-  }
-
   const today = new Date();
   today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
   const saleExpiry = $("quoteValidUntil").value;
@@ -1053,6 +1059,16 @@ function calculate() {
   $("preview-code").textContent = activeQuoteCode || "Cấp khi lưu/in";
   updateQuoteDatePreview();
 
+  // So sánh hai cách tính chỉ cho các phí FCL cho phép cả TEU và CONT.
+  // Đặt cảnh báo sau các lưu ý khác để nó nằm cuối mục 02.
+  if (teuToContDifference > 0) {
+    warnings.push("Cảnh báo chênh lệch đơn vị: Nếu nhầm các phí TEU thành CONT, giá vốn sẽ bị tính thiếu " +
+      money(teuToContDifference) + ".");
+  }
+  if (contToTeuDifference > 0) {
+    warnings.push("Cảnh báo chênh lệch đơn vị: Nếu nhầm các phí CONT thành TEU, giá vốn sẽ bị tính dư " +
+      money(contToTeuDifference) + ".");
+  }
   $("warnings").replaceChildren();
   for (const message of new Set(errors)) {
     showWarning(message, true);

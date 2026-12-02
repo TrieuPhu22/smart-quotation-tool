@@ -256,6 +256,14 @@
       .fees-panel .unit-feedback {
         overflow-wrap: anywhere;
       }
+      .fees-panel .unit-feedback[data-kind="advisory"] {
+        color: #99540a;
+      }
+      @media (min-width: 851px) {
+        .fees-panel .unit-feedback[data-kind="advisory"] {
+          width: 260px;
+        }
+      }
       [aria-invalid="true"] {
         border-color: #c84b4b !important;
       }
