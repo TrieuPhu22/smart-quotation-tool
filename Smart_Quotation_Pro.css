@@ -253,6 +253,16 @@
         grid-column: 5;
         grid-row: 1;
       }
+      .fees-panel tbody .rate-unit-reminder {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        padding: 8px 10px;
+        border-radius: 7px;
+        background: #fff8ee;
+        color: #8b4c0a;
+        font-size: 12px;
+        line-height: 1.4;
+      }
       .fees-panel .unit-feedback {
         overflow-wrap: anywhere;
       }
@@ -309,6 +319,9 @@
           grid-column: 1 / -1;
           grid-row: 3;
           text-align: left;
+        }
+        .fees-panel tbody .rate-unit-reminder {
+          grid-row: 4;
         }
         .fees-panel tbody td:nth-child(2)::before {
           content: "Đơn giá USD";
@@ -764,13 +777,33 @@
         text-align: left;
       }
 
+      .history-select-cell {
+        width: 112px !important;
+        white-space: nowrap;
+      }
+
+      .history-select-all {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+      }
+
+      .history-select-cell input {
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        accent-color: #163b64;
+        cursor: pointer;
+      }
+
       .history-table th {
         color: #646b73;
         font-size: 12px;
         font-weight: 600;
       }
 
-      .history-table td:nth-child(4) {
+      .history-table td:nth-child(5) {
         text-align: left;
         white-space: normal;
       }
@@ -1084,6 +1117,11 @@
           align-self: stretch;
         }
 
+        .fees-panel tbody .rate-unit-reminder {
+          grid-column: 1 / -1;
+          grid-row: 5;
+        }
+
         .fees-panel tbody .fee-unit-caption {
           display: block;
           color: #646b73;
@@ -1169,7 +1207,8 @@
           grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(88px, 0.9fr);
           gap: 6px;
           min-width: 0;
-          padding: 8px;
+          padding: 8px 8px 8px 38px;
+          position: relative;
           border: 1px solid #dce1e7;
           border-radius: 10px;
           background: #fbfcfe;
@@ -1184,27 +1223,34 @@
           overflow-wrap: anywhere;
         }
 
-        .history-table tbody td:nth-child(1) {
+        .history-table tbody .history-select-cell {
+          position: absolute;
+          top: 10px;
+          left: 10px;
+          width: 18px !important;
+        }
+
+        .history-table tbody td:nth-child(2) {
           grid-column: 1 / 3;
           grid-row: 1;
         }
 
-        .history-table tbody td:nth-child(2) {
+        .history-table tbody td:nth-child(3) {
           grid-column: 1;
           grid-row: 2;
         }
 
-        .history-table tbody td:nth-child(3) {
+        .history-table tbody td:nth-child(4) {
           grid-column: 2;
           grid-row: 2;
         }
 
-        .history-table tbody td:nth-child(4) {
+        .history-table tbody td:nth-child(5) {
           grid-column: 3;
           grid-row: 2;
         }
 
-        .history-table tbody td:nth-child(5) {
+        .history-table tbody td:nth-child(6) {
           grid-column: 3;
           grid-row: 1;
         }
@@ -1214,9 +1260,9 @@
           grid-row: 1;
         }
 
-        .history-table tbody td:nth-child(2)::before,
         .history-table tbody td:nth-child(3)::before,
-        .history-table tbody td:nth-child(4)::before {
+        .history-table tbody td:nth-child(4)::before,
+        .history-table tbody td:nth-child(5)::before {
           display: block;
           margin-bottom: 2px;
           color: #646b73;
@@ -1224,15 +1270,15 @@
           font-weight: normal;
         }
 
-        .history-table tbody td:nth-child(2)::before {
+        .history-table tbody td:nth-child(3)::before {
           content: "Khách hàng";
         }
 
-        .history-table tbody td:nth-child(3)::before {
+        .history-table tbody td:nth-child(4)::before {
           content: "Giá bán";
         }
 
-        .history-table tbody td:nth-child(4)::before {
+        .history-table tbody td:nth-child(5)::before {
           content: "Trạng thái";
         }
 

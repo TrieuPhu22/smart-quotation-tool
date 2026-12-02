@@ -116,10 +116,10 @@ function addContainerRow(data = null) {
 }
 
 const defaultFees = [
-  ["Ocean Freight", 200, "CONT"],
-  ["THC", 208, "CONT"],
-  ["Seal", 10, "CONT"],
-  ["Booking Fee", 60, "SHIPMENT"],
+  ["Ocean Freight", "", "CONT"],
+  ["THC", "", "CONT"],
+  ["Seal", "", "CONT"],
+  ["Booking Fee", "", "SHIPMENT"],
 ];
 const defaultLclFees = [
   ["Ocean Freight", "", "RT"],
@@ -131,6 +131,7 @@ let current = null;
 let activeQuoteCode = null;
 let quoteCreatedAt = new Date().toISOString();
 let records = [];
+const selectedHistoryCodes = new Set();
 let nextQuoteNumber = 1;
 let previousShipmentType = "FCL";
 let feeRowsByMode = { FCL: null, LCL: null };
@@ -405,6 +406,22 @@ function evaluateFeeAmount({ name, rawRate, count, grade, reason, unit, unitLabe
   return { valid, amount: valid ? rate * count : null };
 }
 
+// So sánh cùng một đơn giá theo các đơn vị được gợi ý; chỉ báo chênh lệch có thể tính được.
+function unitDifferenceWarnings(entry, name, rate, unit, rule, counts) {
+  if (!entry || !rule || rule.D.length < 2 || !rule.D.includes(unit) ||
+      !Number.isFinite(rate) || rate <= 0 || !Number.isFinite(counts[unit])) {
+    return [];
+  }
+  return rule.D.filter((other) => other !== unit &&
+      Number.isFinite(counts[other]) && counts[other] > 0)
+    .map((other) => ({ other, difference: rate * (counts[other] - counts[unit]) }))
+    .filter(({ difference }) => Math.abs(difference) >= 0.005)
+    .map(({ other, difference }) =>
+      "Có nguy cơ sai sót – " + (entry.code === "BK" ? "BK" : name) +
+      ": Nếu nhầm " + unit + " thành " + other +
+      ", giá vốn sẽ chênh lệch " + money(Math.abs(difference)) + ".");
+}
+
 function effectiveMarkup(raw, fallback) {
   return raw === "" || raw == null ? fallback : Number(raw);
 }
@@ -424,6 +441,21 @@ function configureUnitSelect(row, preferRecommended = false) {
   }
   row.querySelector(".rate").placeholder = "Giá";
   return previous !== selected;
+}
+
+function showRateUnitReminder(activeRow) {
+  for (const row of $("fees").rows) {
+    const reminder = row.querySelector(".rate-unit-reminder");
+    const name = row.querySelector(".name").value.trim();
+    const entry = feeByName.get(normalizeFeeName(name));
+    const rule = unitRule(entry, $("shipmentType").value);
+    reminder.hidden = row !== activeRow || (rule?.D.length ?? 0) < 2;
+    if (reminder.hidden) continue;
+    const unit = row.querySelector(".unit").value;
+    const prefix = unit ? "Đang chọn " + unit + ". " : "";
+    reminder.textContent = prefix + "Khoản phí " + name + " có thể tính theo " +
+      rule.D.join(" hoặc ") + ". Vui lòng kiểm tra lại.";
+  }
 }
 
 const feeGroups = [
@@ -599,6 +631,7 @@ function addFeeRow(data = ["", "", ""]) {
     </td>
     <td class="amount"></td>
     <td><button class="remove" type="button" aria-label="Xóa khoản phí">×</button></td>
+    <td class="rate-unit-reminder" role="note" hidden></td>
   `;
 
   row.querySelector(".name").value = data[0];
@@ -611,6 +644,8 @@ function addFeeRow(data = ["", "", ""]) {
   row.querySelector(".fee-vat").value = data[7] || "";
   row.markupValue = data[8] ?? "";
   configureUnitSelect(row);
+  row.querySelector(".rate").addEventListener("focus", () => showRateUnitReminder(row));
+  row.querySelector(".rate").addEventListener("blur", () => showRateUnitReminder(null));
   const nameInput = row.querySelector(".name");
   nameInput.addEventListener("input", (event) => {
     selectSuggestedUnit(row);
@@ -793,10 +828,9 @@ function calculate() {
 
   const errors = [];
   const warnings = [];
+  const unitRiskWarnings = [];
   const items = [];
   let cost = 0;
-  let teuToContDifference = 0;
-  let contToTeuDifference = 0;
 
   if (
     !Number.isSafeInteger(shipmentCount) ||
@@ -935,7 +969,9 @@ function calculate() {
         "Kiểm tra tên, đơn giá, đơn vị và số lượng tính phí của tất cả khoản phí.",
       );
     }
-    if (name && grade === "X") errors.push(name + ": đơn vị không có trong ma trận FCL/LCL.");
+    if (name && grade === "X") errors.push(
+      name + ": Không phù hợp – đơn vị " + unit + " không áp dụng cho " +
+      $("shipmentType").value + ". Không tính khoản phí này và chưa thể xuất báo giá.");
     if (!unit && rule) {
       errors.push(name + ": cần chọn đơn vị tính phí.");
     }
@@ -975,11 +1011,9 @@ function calculate() {
       : "";
     cost += amount ?? 0;
     if (valid && validMarkup) profit += amount * lineMarkup / 100;
-    if (valid && !isLcl && entry?.code === "BK") {
-      const difference = rate * (totals.TEU - totals.CONT);
-      if (unit === "TEU") teuToContDifference += difference;
-      if (unit === "CONT") contToTeuDifference += difference;
-    }
+    if (valid) unitRiskWarnings.push(...unitDifferenceWarnings(
+      entry, name, rate, unit, rule, counts,
+    ));
     items.push([name, rawRate, unit, reason, group, unitLabel, manualCount ? countInput.value : "", vatRaw, markupRaw]);
   }
 
@@ -1059,16 +1093,8 @@ function calculate() {
   $("preview-code").textContent = activeQuoteCode || "Cấp khi lưu/in";
   updateQuoteDatePreview();
 
-  // Chỉ cảnh báo theo đơn vị đang chọn của BK; các phí khác không cộng vào chênh lệch này.
-  // Đặt cảnh báo sau các lưu ý khác để nó nằm cuối mục 02.
-  if (teuToContDifference > 0) {
-    warnings.push("Cảnh báo chênh lệch đơn vị BK: Nếu nhầm TEU thành CONT, giá vốn sẽ bị tính thiếu " +
-      money(teuToContDifference) + ".");
-  }
-  if (contToTeuDifference > 0) {
-    warnings.push("Cảnh báo chênh lệch đơn vị BK: Nếu nhầm CONT thành TEU, giá vốn sẽ bị tính dư " +
-      money(contToTeuDifference) + ".");
-  }
+  // Đặt cảnh báo chênh lệch sau các lưu ý khác để nó nằm cuối mục 02.
+  warnings.push(...unitRiskWarnings);
   $("warnings").replaceChildren();
   for (const message of new Set(errors)) {
     showWarning(message, true);
@@ -1580,15 +1606,19 @@ function quoteNumberFromCode(code) {
 }
 
 // Minh họa chức năng xuất dữ liệu báo giá dưới định dạng JSON.
-// Xuất toàn bộ lịch sử báo giá thành tệp JSON để sao lưu/nhập lại.
-// Đây là bản sao lưu nhiều báo giá, không phải tệp JSON riêng của một báo giá.
+// Chỉ xuất các báo giá đã chọn; giữ nguyên cấu trúc để có thể nhập lại JSON.
 function exportHistory() {
+  const selectedRecords = records.filter((record) => selectedHistoryCodes.has(record.code));
+  if (!selectedRecords.length) {
+    $("history-transfer-status").textContent = "Hãy chọn ít nhất một báo giá để xuất JSON.";
+    return;
+  }
   const backup = {
     app: "Smart Quotation",
     version: 1,
     exportedAt: new Date().toISOString(),
     nextQuoteNumber,
-    records,
+    records: selectedRecords,
   };
   // Chuyển đối tượng thành JSON có thụt lề, rồi tạo tệp để trình duyệt tải xuống.
   const blob = new Blob([JSON.stringify(backup, null, 2)], {
@@ -1605,7 +1635,7 @@ function exportHistory() {
   // Giải phóng URL tạm sau khi trình duyệt đã bắt đầu tải tệp.
   window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
   $("history-transfer-status").textContent =
-    "Đã xuất " + records.length + " báo giá ra tệp JSON.";
+    "Đã xuất " + selectedRecords.length + " báo giá ra tệp JSON.";
 }
 
 async function importHistory(file) {
@@ -1716,22 +1746,41 @@ function issueQuoteCode() {
   return code;
 }
 
+function updateHistorySelection() {
+  const all = $("history-select-all");
+  const selectedCount = records.filter((record) => selectedHistoryCodes.has(record.code)).length;
+  all.disabled = records.length === 0;
+  all.checked = records.length > 0 && selectedCount === records.length;
+  all.indeterminate = selectedCount > 0 && selectedCount < records.length;
+  $("export-history").disabled = records.length === 0;
+  $("export-history").textContent = selectedCount
+    ? "Xuất JSON (" + selectedCount + ")"
+    : "Xuất JSON";
+}
+
 function showHistory() {
+  const availableCodes = new Set(records.map((record) => record.code));
+  for (const code of selectedHistoryCodes) {
+    if (!availableCodes.has(code)) selectedHistoryCodes.delete(code);
+  }
   $("history").replaceChildren();
   $("history-count").textContent = records.length + " báo giá";
   if (records.length === 0) {
     const row = document.createElement("tr");
     const cell = document.createElement("td");
-    cell.colSpan = 5;
+    cell.colSpan = 6;
     cell.className = "history-empty";
     cell.textContent = "Chưa có báo giá đã lưu.";
     row.append(cell);
     $("history").append(row);
+    updateHistorySelection();
     return;
   }
 
   records.forEach((record, index) => {
     const row = document.createElement("tr");
+    const selectCell = document.createElement("td");
+    const checkbox = document.createElement("input");
     const codeCell = document.createElement("td");
     const customerCell = document.createElement("td");
     const priceCell = document.createElement("td");
@@ -1744,6 +1793,16 @@ function showHistory() {
     const open = document.createElement("button");
     const remove = document.createElement("button");
 
+    selectCell.className = "history-select-cell";
+    checkbox.type = "checkbox";
+    checkbox.checked = selectedHistoryCodes.has(record.code);
+    checkbox.setAttribute("aria-label", "Chọn báo giá " + record.code + " để xuất JSON");
+    checkbox.addEventListener("change", () => {
+      if (checkbox.checked) selectedHistoryCodes.add(record.code);
+      else selectedHistoryCodes.delete(record.code);
+      updateHistorySelection();
+    });
+    selectCell.append(checkbox);
     codeCell.className = "history-code";
     code.textContent = record.code;
     date.textContent = new Date(record.date).toLocaleString("vi-VN");
@@ -1793,9 +1852,10 @@ function showHistory() {
     actions.className = "history-actions";
     actions.append(open, remove);
     actionsCell.append(actions);
-    row.append(codeCell, customerCell, priceCell, statusCell, actionsCell);
+    row.append(selectCell, codeCell, customerCell, priceCell, statusCell, actionsCell);
     $("history").append(row);
   });
+  updateHistorySelection();
 }
 
 function loadRecord(record) {
@@ -1851,6 +1911,16 @@ if (historyMigrated && !saveRecords()) {
 
 // User actions
 $("export-history").addEventListener("click", exportHistory);
+$("history-select-all").addEventListener("change", (event) => {
+  selectedHistoryCodes.clear();
+  if (event.target.checked) {
+    records.forEach((record) => selectedHistoryCodes.add(record.code));
+  }
+  $("history").querySelectorAll(".history-select-cell input").forEach((checkbox) => {
+    checkbox.checked = event.target.checked;
+  });
+  updateHistorySelection();
+});
 $("import-history").addEventListener("click", () =>
   $("import-history-file").click(),
 );

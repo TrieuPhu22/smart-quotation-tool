@@ -443,15 +443,19 @@
             accept=".json,application/json"
             hidden
           />
-          <span
-            >Xuất dữ liệu trên máy cũ, sau đó nhập tệp JSON trên máy mới.</span
-          >
+          <span>Chọn báo giá cần xuất, sau đó nhập tệp JSON trên máy mới.</span>
         </div>
         <p id="history-transfer-status" role="status"></p>
         <div class="history-scroll">
           <table class="history-table">
             <thead>
               <tr>
+                <th scope="col" class="history-select-cell">
+                  <label class="history-select-all">
+                    <input id="history-select-all" type="checkbox" aria-label="Chọn tất cả báo giá" />
+                    <span>Chọn tất cả</span>
+                  </label>
+                </th>
                 <th scope="col">Mã báo giá</th>
                 <th scope="col">Khách hàng</th>
                 <th scope="col">Giá bán</th>
