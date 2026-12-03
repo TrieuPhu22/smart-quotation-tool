@@ -156,117 +156,117 @@ try {
   records = [];
 }
 
-// Danh mục tham khảo từ danh-muc-phi-sea-freight.md.
-// Đơn vị LCL được đối chiếu riêng trước khi gợi ý hoặc tính giá.
+// 109 mã và tên khoản phí theo Danh_muc_109_khoan_phi_FCL_LCL_cap_nhat.docx.
+// Đơn vị FCL/LCL được đối chiếu riêng trong feeUnitRules trước khi tính giá.
 const feeCatalog = [
-  ["BKG", "Booking Fee", ["SHIPMENT"]],
+  ["BKG", "Booking Fee", ["SHIPMENT", "BL"]],
   ["SEAL", "Seal Fee", ["CONT"]],
-  ["OTHC", "Origin THC", ["CONT", "TEU"]],
+  ["OTHC", "Origin THC", ["CONT"]],
   ["BL", "B/L Fee", ["BL"]],
   ["ODOC", "Documentation Fee", ["BL", "SHIPMENT"]],
-  ["VGM", "VGM Fee", ["CONT", "SHIPMENT"]],
+  ["VGM", "VGM Fee", ["CONT"]],
   ["WEIGH", "Weighing Fee", ["CONT"]],
-  ["OHAND", "Origin Handling Fee", ["SHIPMENT", "CONT"]],
-  ["TLX", "Telex Release Fee", ["BL"]],
-  ["OTRUCK", "Origin Trucking Fee", ["CONT"]],
-  ["OCUS", "Export Customs Clearance", ["SHIPMENT"]],
-  ["CO", "Certificate of Origin Fee", []],
-  ["FUM", "Fumigation Fee", ["CONT", "SHIPMENT"]],
-  ["PHYTO", "Phytosanitary Fee", ["SHIPMENT"]],
-  ["OINSP", "Inspection Fee", ["SHIPMENT", "CONT"]],
+  ["OHAND", "Origin Handling Fee", ["CONT", "SHIPMENT"]],
+  ["TLX", "Telex Release Fee", ["BL", "SHIPMENT"]],
+  ["OTRUCK", "Origin Trucking Fee", ["CONT", "TRIP"]],
+  ["OCUS", "Export Customs Clearance", ["DOC"]],
+  ["CO", "Certificate of Origin Fee", ["DOC"]],
+  ["FUM", "Fumigation Fee", ["CONT"]],
+  ["PHYTO", "Phytosanitary Fee", ["DOC"]],
+  ["OINSP", "Inspection Fee", ["SHIPMENT"]],
   ["STUFF", "Stuffing Fee", ["CONT"]],
   ["LIFT", "Lift-on/Lift-off Fee", ["CONT"]],
   ["EDI", "EDI Fee", ["BL", "SHIPMENT"]],
   ["INFRA", "Port Infrastructure Fee", ["CONT"]],
   ["EMPTY_PICK", "Empty Pickup Fee", ["CONT"]],
   ["PREPULL", "Pre-pull Fee", ["CONT"]],
-  ["SI", "Shipping Instruction Fee", ["BL", "SHIPMENT"]],
-  ["EXP_LIC", "Export License Service", ["SHIPMENT"]],
+  ["SI", "Shipping Instruction Fee", ["BL"]],
+  ["EXP_LIC", "Export License Service", ["DOC"]],
   ["OF", "Ocean Freight", ["CONT", "TEU"]],
   ["BAF", "Bunker Adjustment Factor", ["CONT", "TEU"]],
   ["BK", "Bunker (BK)", ["TEU", "CONT"]],
-  ["CAF", "Currency Adjustment Factor", ["CONT", "TEU"]],
-  ["LSS", "Low Sulphur Surcharge", ["CONT", "TEU"]],
-  ["EBS", "Emergency Bunker Surcharge", ["CONT", "TEU"]],
+  ["CAF", "Currency Adjustment Factor", ["CONT", "PERCENT"]],
+  ["LSS", "Low Sulphur Surcharge", ["CONT"]],
+  ["EBS", "Emergency Bunker Surcharge", ["CONT"]],
   ["PSS", "Peak Season Surcharge", ["CONT", "TEU"]],
-  ["CIC", "Container Imbalance Charge", ["CONT", "TEU"]],
-  ["GRI", "General Rate Increase", ["CONT", "TEU"]],
-  ["PCS", "Port Congestion Surcharge", ["CONT", "TEU"]],
-  ["WRS", "War Risk Surcharge", ["CONT", "TEU"]],
-  ["ISPS", "ISPS / Security Fee", ["CONT", "TEU", "BL"]],
-  ["ECA", "ECA Surcharge", ["CONT", "TEU"]],
+  ["CIC", "Container Imbalance Charge", ["CONT"]],
+  ["GRI", "General Rate Increase", ["CONT"]],
+  ["PCS", "Port Congestion Surcharge", ["CONT"]],
+  ["WRS", "War Risk Surcharge", ["CONT"]],
+  ["ISPS", "ISPS / Security Fee", ["CONT", "BL"]],
+  ["ECA", "ECA Surcharge", ["CONT"]],
   ["ETS", "Emissions Trading Surcharge", ["CONT", "TEU"]],
-  ["CANAL", "Canal Surcharge", ["CONT", "TEU"]],
-  ["TSHIP", "Transshipment Fee", ["CONT", "SHIPMENT"]],
-  ["EMER", "Emergency Surcharge", ["CONT", "TEU"]],
+  ["CANAL", "Canal Surcharge", ["CONT"]],
+  ["TSHIP", "Transshipment Fee", ["CONT"]],
+  ["EMER", "Emergency Surcharge", ["CONT"]],
   ["EQUIP", "Equipment Surcharge", ["CONT"]],
-  ["IMO2020", "IMO 2020 Surcharge", ["CONT", "TEU"]],
-  ["AMS", "AMS Fee", ["BL"]],
-  ["ISF", "Importer Security Filing Fee", ["SHIPMENT"]],
-  ["ENS", "Entry Summary Declaration Fee", ["BL"]],
-  ["ACI", "Advance Commercial Information Fee", ["BL"]],
-  ["AFR", "Advance Filing Rules Fee", ["BL"]],
+  ["IMO2020", "IMO 2020 Surcharge", ["CONT"]],
+  ["AMS", "AMS Fee", ["BL", "SHIPMENT"]],
+  ["ISF", "Importer Security Filing Fee", ["DOC"]],
+  ["ENS", "Entry Summary Declaration Fee", ["BL", "SHIPMENT"]],
+  ["ACI", "Advance Commercial Information Fee", ["BL", "SHIPMENT"]],
+  ["AFR", "Advance Filing Rules Fee", ["BL", "SHIPMENT"]],
   ["MANIFEST", "Manifest Fee", ["BL"]],
-  ["AFS", "Advance Filing Service", ["SHIPMENT"]],
-  ["DTHC", "Destination THC", ["CONT", "TEU"]],
-  ["DO", "Delivery Order Fee", ["BL"]],
+  ["AFS", "Advance Filing Service", ["DOC"]],
+  ["DTHC", "Destination THC", ["CONT"]],
+  ["DO", "Delivery Order Fee", ["BL", "SHIPMENT"]],
   ["DDOC", "Destination Documentation Fee", ["BL", "SHIPMENT"]],
-  ["DHAND", "Destination Handling Fee", ["SHIPMENT", "CONT"]],
+  ["DHAND", "Destination Handling Fee", ["CONT", "SHIPMENT"]],
   ["CLEAN", "Container Cleaning Fee", ["CONT"]],
   ["MAINT", "Container Maintenance Fee", ["CONT"]],
-  ["DCUS", "Import Customs Clearance", ["SHIPMENT"]],
-  ["DUTY", "Import Duty", []],
-  ["IVAT", "Import VAT", []],
-  ["DTRUCK", "Destination Trucking Fee", ["CONT"]],
+  ["DCUS", "Import Customs Clearance", ["DOC"]],
+  ["DUTY", "Import Duty", ["PERCENT"]],
+  ["IVAT", "Import VAT", ["PERCENT"]],
+  ["DTRUCK", "Destination Trucking Fee", ["CONT", "TRIP"]],
   ["UNSTUFF", "Unstuffing Fee", ["CONT"]],
   ["EMPTY_RET", "Empty Return Fee", ["CONT"]],
   ["DEPOT", "Depot Handling Fee", ["CONT"]],
-  ["DINSP", "Import Inspection Fee", ["CONT", "SHIPMENT"]],
-  ["IMP_LIC", "Import License Service", ["SHIPMENT"]],
-  ["QUAR", "Quarantine Fee", ["SHIPMENT", "CONT"]],
+  ["DINSP", "Import Inspection Fee", ["SHIPMENT"]],
+  ["IMP_LIC", "Import License Service", ["DOC"]],
+  ["QUAR", "Quarantine Fee", ["SHIPMENT"]],
   ["CFS", "CFS Fee", []],
-  ["CONSOL", "Consolidation Fee", ["SHIPMENT"]],
-  ["DECON", "Deconsolidation Fee", ["SHIPMENT"]],
-  ["PALLETIZE", "Palletizing Fee", []],
-  ["DG", "Dangerous Goods Surcharge", ["CONT", "SHIPMENT"]],
+  ["CONSOL", "Consolidation Fee", []],
+  ["DECON", "Deconsolidation Fee", []],
+  ["PALLETIZE", "Palletizing Fee", ["PALLET"]],
+  ["DG", "Dangerous Goods Surcharge", ["CONT"]],
   ["REEFER", "Reefer Surcharge", ["CONT"]],
-  ["PLUGIN", "Reefer Plug-in Fee", []],
-  ["OOG", "Out of Gauge Surcharge", ["CONT", "SHIPMENT"]],
+  ["PLUGIN", "Reefer Plug-in Fee", ["CONT/DAY"]],
+  ["OOG", "Out of Gauge Surcharge", ["CONT"]],
   ["HEAVY", "Heavy Weight Surcharge", ["CONT"]],
-  ["LASH", "Lashing Fee", ["CONT", "SHIPMENT"]],
+  ["LASH", "Lashing Fee", ["CONT"]],
   ["PTI", "Pre-trip Inspection Fee", ["CONT"]],
-  ["GENSET", "Genset Fee", []],
-  ["MONITOR", "Reefer Monitoring Fee", ["CONT"]],
-  ["DEM", "Demurrage", []],
-  ["DET", "Detention", []],
-  ["STORAGE", "Storage Fee", []],
-  ["BLAMD", "B/L Amendment Fee", ["BL"]],
-  ["BKGAMD", "Booking Amendment Fee", []],
-  ["CANCEL", "Booking Cancellation Fee", ["CONT"]],
-  ["NOSHOW", "No-show Fee", ["CONT"]],
+  ["GENSET", "Genset Fee", ["CONT/DAY"]],
+  ["MONITOR", "Reefer Monitoring Fee", ["CONT/DAY"]],
+  ["DEM", "Demurrage", ["CONT/DAY"]],
+  ["DET", "Detention", ["CONT/DAY"]],
+  ["STORAGE", "Storage Fee", ["CONT/DAY"]],
+  ["BLAMD", "B/L Amendment Fee", ["BL/EVENT"]],
+  ["BKGAMD", "Booking Amendment Fee", ["BOOKING/EVENT"]],
+  ["CANCEL", "Booking Cancellation Fee", ["CONT", "BOOKING"]],
+  ["NOSHOW", "No-show Fee", ["CONT", "BOOKING"]],
   ["LATESI", "Late SI Fee", ["BL"]],
   ["LATEVGM", "Late VGM Fee", ["CONT"]],
-  ["COD", "Change of Destination Fee", ["CONT", "BL", "SHIPMENT"]],
-  ["WAIT", "Truck Waiting Fee", []],
+  ["COD", "Change of Destination Fee", ["CONT", "BL"]],
+  ["WAIT", "Truck Waiting Fee", ["VEHICLE/HOUR"]],
   ["REPAIR", "Container Repair Fee", ["CONT"]],
   ["MISDEC", "Misdeclaration Fee", ["BL", "CONT"]],
   ["RESEAL", "Re-sealing Fee", ["CONT"]],
   ["ROLL", "Rollover Fee", ["CONT"]],
-  ["SHUTOUT", "Shut-out Fee", ["CONT", "SHIPMENT"]],
+  ["SHUTOUT", "Shut-out Fee", ["CONT"]],
   ["REHANDLE", "Rehandling Fee", ["CONT"]],
-  ["OVERTIME", "Overtime Fee", []],
-  ["LATEDO", "Late D/O Service Fee", []],
-  ["COMBINED_DD", "Combined Demurrage and Detention", []],
-  ["INS", "Cargo Insurance", ["SHIPMENT"]],
-  ["WH", "Warehousing Fee", []],
-  ["SURVEY", "Survey Fee", ["SHIPMENT", "CONT"]],
-  ["AGENCY", "Agency Fee", ["SHIPMENT", "BL"]],
-  ["COURIER", "Courier Fee", ["SHIPMENT"]],
-  ["BANK", "Bank Charge", []],
-  ["PACK", "Packaging Fee", []],
-  ["LABEL", "Labeling Fee", []],
-  ["TOLL", "Road Toll", []],
-  ["LABOR", "Labor Fee", []],
+  ["OVERTIME", "Overtime Fee", ["HOUR", "SHIPMENT"]],
+  ["LATEDO", "Late D/O Service Fee", ["BL", "SHIPMENT"]],
+  ["COMBINED_DD", "Combined Demurrage and Detention", ["CONT/DAY"]],
+  ["INS", "Cargo Insurance", ["PERCENT"]],
+  ["WH", "Warehousing Fee", ["CBM/DAY", "PALLET/DAY"]],
+  ["SURVEY", "Survey Fee", ["SHIPMENT"]],
+  ["AGENCY", "Agency Fee", ["SHIPMENT"]],
+  ["COURIER", "Courier Fee", ["SEND"]],
+  ["BANK", "Bank Charge", ["TRANSACTION", "PERCENT"]],
+  ["PACK", "Packaging Fee", ["PACKAGE"]],
+  ["LABEL", "Labeling Fee", ["LABEL"]],
+  ["TOLL", "Road Toll", ["TRIP"]],
+  ["LABOR", "Labor Fee", ["PERSON/HOUR"]],
   ["FORWARD", "Forwarding Service Fee", ["SHIPMENT"]],
 ];
 
@@ -284,95 +284,117 @@ for (const [code, name] of feeCatalog) {
 feeByName.set("thc", feeByName.get("origin thc"));
 feeByName.set("seal", feeByName.get("seal fee"));
 
-// D/C theo Ma_tran_quy_tac_don_vi_FCL_LCL.md; X sẽ báo lỗi và không tính tiền.
+// D đối chiếu Danh_muc_109_khoan_phi_FCL_LCL_cap_nhat.docx; C là lựa chọn cũ
+// cần lý do theo báo giá gốc. X báo lỗi và không tính tiền.
 const feeUnitRules = Object.freeze({
-  BKG: {"FCL":{"D":["SHIPMENT"],"C":["CONT","TEU","BL","SET","DOC","OTHER"]},"LCL":{"D":["SHIPMENT"],"C":["BL","RT","W/M","SET","DOC","OTHER"]}},
-  SEAL: {"FCL":{"D":["CONT"],"C":["SHIPMENT","SET","OTHER"]},"LCL":{"D":[],"C":["SHIPMENT","SET","OTHER"]}},
-  OTHC: {"FCL":{"D":["CONT","TEU"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":["RT","W/M"],"C":["SHIPMENT","CBM","KG","OTHER"]}},
+  BKG: {"FCL":{"D":["SHIPMENT","BL"],"C":["CONT","TEU","SET","DOC","OTHER"]},"LCL":{"D":["SHIPMENT","BL"],"C":["RT","W/M","SET","DOC","OTHER"]}},
+  SEAL: {"FCL":{"D":["CONT"],"C":["SHIPMENT","SET","OTHER"]},"LCL":{"D":[],"C":[]}},
+  OTHC: {"FCL":{"D":["CONT"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":["RT","CBM","W/M"],"C":["SHIPMENT","KG","OTHER"]}},
   BL: {"FCL":{"D":["BL"],"C":["SHIPMENT","SET","DOC","OTHER"]},"LCL":{"D":["BL"],"C":["SHIPMENT","SET","DOC","OTHER"]}},
   ODOC: {"FCL":{"D":["BL","SHIPMENT"],"C":["SET","DOC","OTHER"]},"LCL":{"D":["BL","SHIPMENT"],"C":["SET","DOC","OTHER"]}},
-  VGM: {"FCL":{"D":["CONT"],"C":["SHIPMENT","SET","DOC","OTHER"]},"LCL":{"D":[],"C":["SHIPMENT","KG","DOC","OTHER"]}},
-  WEIGH: {"FCL":{"D":["CONT"],"C":["SHIPMENT","KG","OTHER"]},"LCL":{"D":["SHIPMENT","KG"],"C":["CBM","RT","W/M","OTHER"]}},
+  VGM: {"FCL":{"D":["CONT"],"C":["SHIPMENT","SET","DOC","OTHER"]},"LCL":{"D":["RT","W/M"],"C":["SHIPMENT","KG","DOC","OTHER"]}},
+  WEIGH: {"FCL":{"D":["CONT"],"C":["SHIPMENT","KG","OTHER"]},"LCL":{"D":["SHIPMENT"],"C":["CBM","RT","W/M","OTHER"]}},
   OHAND: {"FCL":{"D":["CONT","SHIPMENT"],"C":["TEU","BL","SET","OTHER"]},"LCL":{"D":["SHIPMENT","RT","W/M"],"C":["BL","CBM","KG","SET","OTHER"]}},
-  TLX: {"FCL":{"D":["BL"],"C":["SHIPMENT","SET","DOC","OTHER"]},"LCL":{"D":["BL"],"C":["SHIPMENT","SET","DOC","OTHER"]}},
-  OTRUCK: {"FCL":{"D":["CONT"],"C":["TEU","SHIPMENT","OTHER"]},"LCL":{"D":["SHIPMENT"],"C":["CBM","KG","RT","W/M","OTHER"]}},
-  OCUS: {"FCL":{"D":["SHIPMENT"],"C":["CONT","BL","SET","DOC","OTHER"]},"LCL":{"D":["SHIPMENT"],"C":["BL","SET","DOC","OTHER"]}},
-  FUM: {"FCL":{"D":["CONT","SHIPMENT"],"C":["CBM","SET","DOC","OTHER"]},"LCL":{"D":["SHIPMENT","CBM"],"C":["KG","RT","W/M","SET","DOC","OTHER"]}},
-  PHYTO: {"FCL":{"D":["SHIPMENT","DOC"],"C":["BL","SET","OTHER"]},"LCL":{"D":["SHIPMENT","DOC"],"C":["BL","SET","OTHER"]}},
-  OINSP: {"FCL":{"D":["CONT","SHIPMENT"],"C":["BL","CBM","KG","SET","DOC","OTHER"]},"LCL":{"D":["SHIPMENT"],"C":["BL","CBM","KG","RT","W/M","SET","DOC","OTHER"]}},
+  TLX: {"FCL":{"D":["BL","SHIPMENT"],"C":["SET","DOC","OTHER"]},"LCL":{"D":["BL","SHIPMENT"],"C":["SET","DOC","OTHER"]}},
+  OTRUCK: {"FCL":{"D":["CONT","TRIP"],"C":["TEU","SHIPMENT","OTHER"]},"LCL":{"D":["CBM","TRIP"],"C":["KG","RT","W/M","OTHER"]}},
+  OCUS: {"FCL":{"D":["DOC"],"C":["CONT","BL","SET","OTHER"]},"LCL":{"D":["DOC"],"C":["BL","SET","OTHER"]}},
+  CO: {"FCL":{"D":["DOC"],"C":[]},"LCL":{"D":["DOC"],"C":[]}},
+  FUM: {"FCL":{"D":["CONT"],"C":["CBM","SET","DOC","OTHER"]},"LCL":{"D":["SHIPMENT","CBM"],"C":["KG","RT","W/M","SET","DOC","OTHER"]}},
+  PHYTO: {"FCL":{"D":["DOC"],"C":["BL","SET","OTHER"]},"LCL":{"D":["DOC"],"C":["BL","SET","OTHER"]}},
+  OINSP: {"FCL":{"D":["SHIPMENT"],"C":["BL","CBM","KG","SET","DOC","OTHER"]},"LCL":{"D":["SHIPMENT"],"C":["BL","CBM","KG","RT","W/M","SET","DOC","OTHER"]}},
   STUFF: {"FCL":{"D":["CONT"],"C":["SHIPMENT","CBM","KG","OTHER"]},"LCL":{"D":["CBM","RT","W/M"],"C":["SHIPMENT","KG","OTHER"]}},
-  LIFT: {"FCL":{"D":["CONT"],"C":["TEU","SHIPMENT","OTHER"]},"LCL":{"D":[],"C":["SHIPMENT","CBM","RT","W/M","OTHER"]}},
+  LIFT: {"FCL":{"D":["CONT"],"C":["TEU","SHIPMENT","OTHER"]},"LCL":{"D":["RT","W/M"],"C":["SHIPMENT","CBM","OTHER"]}},
   EDI: {"FCL":{"D":["BL","SHIPMENT"],"C":["SET","DOC","OTHER"]},"LCL":{"D":["BL","SHIPMENT"],"C":["SET","DOC","OTHER"]}},
-  INFRA: {"FCL":{"D":["CONT"],"C":["TEU","SHIPMENT","OTHER"]},"LCL":{"D":["SHIPMENT"],"C":["CBM","KG","RT","W/M","OTHER"]}},
-  EMPTY_PICK: {"FCL":{"D":["CONT"],"C":["TEU","SHIPMENT","OTHER"]},"LCL":{"D":[],"C":["SHIPMENT","OTHER"]}},
-  PREPULL: {"FCL":{"D":["CONT"],"C":["TEU","SHIPMENT","OTHER"]},"LCL":{"D":[],"C":["SHIPMENT","OTHER"]}},
-  SI: {"FCL":{"D":["BL","SHIPMENT"],"C":["SET","DOC","OTHER"]},"LCL":{"D":["BL","SHIPMENT"],"C":["SET","DOC","OTHER"]}},
-  EXP_LIC: {"FCL":{"D":["SHIPMENT","DOC"],"C":["BL","SET","OTHER"]},"LCL":{"D":["SHIPMENT","DOC"],"C":["BL","SET","OTHER"]}},
-  OF: {"FCL":{"D":["CONT","TEU"],"C":["OTHER"]},"LCL":{"D":["RT","W/M"],"C":["CBM","KG","OTHER"]}},
+  INFRA: {"FCL":{"D":["CONT"],"C":["TEU","SHIPMENT","OTHER"]},"LCL":{"D":["RT","W/M"],"C":["CBM","KG","OTHER"]}},
+  EMPTY_PICK: {"FCL":{"D":["CONT"],"C":["TEU","SHIPMENT","OTHER"]},"LCL":{"D":[],"C":[]}},
+  PREPULL: {"FCL":{"D":["CONT"],"C":["TEU","SHIPMENT","OTHER"]},"LCL":{"D":[],"C":[]}},
+  SI: {"FCL":{"D":["BL"],"C":["SET","DOC","OTHER"]},"LCL":{"D":["BL"],"C":["SET","DOC","OTHER"]}},
+  EXP_LIC: {"FCL":{"D":["DOC"],"C":["BL","SET","OTHER"]},"LCL":{"D":["DOC"],"C":["BL","SET","OTHER"]}},
+  OF: {"FCL":{"D":["CONT","TEU"],"C":["OTHER"]},"LCL":{"D":["RT","CBM","W/M"],"C":["KG","OTHER"]}},
   BAF: {"FCL":{"D":["CONT","TEU"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":["RT","W/M"],"C":["SHIPMENT","CBM","KG","OTHER"]}},
   BK: {"FCL":{"D":["TEU","CONT"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":["RT","W/M"],"C":["SHIPMENT","CBM","KG","OTHER"]}},
-  CAF: {"FCL":{"D":["CONT","TEU"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":["RT","W/M"],"C":["SHIPMENT","CBM","KG","OTHER"]}},
-  LSS: {"FCL":{"D":["CONT","TEU"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":["RT","W/M"],"C":["SHIPMENT","CBM","KG","OTHER"]}},
-  EBS: {"FCL":{"D":["CONT","TEU"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":["RT","W/M"],"C":["SHIPMENT","CBM","KG","OTHER"]}},
+  CAF: {"FCL":{"D":["CONT","PERCENT"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":["RT","W/M","PERCENT"],"C":["SHIPMENT","CBM","KG","OTHER"]}},
+  LSS: {"FCL":{"D":["CONT"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":["RT","CBM","W/M"],"C":["SHIPMENT","KG","OTHER"]}},
+  EBS: {"FCL":{"D":["CONT"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":["RT","CBM","W/M"],"C":["SHIPMENT","KG","OTHER"]}},
   PSS: {"FCL":{"D":["CONT","TEU"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":["RT","W/M"],"C":["SHIPMENT","CBM","KG","OTHER"]}},
-  CIC: {"FCL":{"D":["CONT","TEU"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":[],"C":["SHIPMENT","CBM","RT","W/M","OTHER"]}},
-  GRI: {"FCL":{"D":["CONT","TEU"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":["RT","W/M"],"C":["SHIPMENT","CBM","KG","OTHER"]}},
-  PCS: {"FCL":{"D":["CONT","TEU"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":["RT","W/M"],"C":["SHIPMENT","CBM","KG","OTHER"]}},
-  WRS: {"FCL":{"D":["CONT","TEU"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":["RT","W/M"],"C":["SHIPMENT","CBM","KG","OTHER"]}},
-  ISPS: {"FCL":{"D":["CONT","TEU","BL"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":["BL","SHIPMENT"],"C":["CBM","RT","W/M","OTHER"]}},
-  ECA: {"FCL":{"D":["CONT","TEU"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":["RT","W/M"],"C":["SHIPMENT","CBM","KG","OTHER"]}},
+  CIC: {"FCL":{"D":["CONT"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":["CBM","RT","W/M"],"C":["SHIPMENT","OTHER"]}},
+  GRI: {"FCL":{"D":["CONT"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":["RT","W/M"],"C":["SHIPMENT","CBM","KG","OTHER"]}},
+  PCS: {"FCL":{"D":["CONT"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":["RT","W/M"],"C":["SHIPMENT","CBM","KG","OTHER"]}},
+  WRS: {"FCL":{"D":["CONT"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":["RT","W/M"],"C":["SHIPMENT","CBM","KG","OTHER"]}},
+  ISPS: {"FCL":{"D":["CONT","BL"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":["BL","SHIPMENT"],"C":["CBM","RT","W/M","OTHER"]}},
+  ECA: {"FCL":{"D":["CONT"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":["RT","W/M"],"C":["SHIPMENT","CBM","KG","OTHER"]}},
   ETS: {"FCL":{"D":["CONT","TEU"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":["RT","W/M"],"C":["SHIPMENT","CBM","KG","OTHER"]}},
-  CANAL: {"FCL":{"D":["CONT","TEU"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":["RT","W/M"],"C":["SHIPMENT","CBM","KG","OTHER"]}},
-  TSHIP: {"FCL":{"D":["CONT","SHIPMENT"],"C":["TEU","OTHER"]},"LCL":{"D":["RT","W/M","SHIPMENT"],"C":["CBM","KG","OTHER"]}},
-  EMER: {"FCL":{"D":["CONT","TEU"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":["RT","W/M"],"C":["SHIPMENT","CBM","KG","OTHER"]}},
-  EQUIP: {"FCL":{"D":["CONT"],"C":["TEU","SHIPMENT","OTHER"]},"LCL":{"D":[],"C":["SHIPMENT","RT","W/M","OTHER"]}},
-  IMO2020: {"FCL":{"D":["CONT","TEU"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":["RT","W/M"],"C":["SHIPMENT","CBM","KG","OTHER"]}},
-  AMS: {"FCL":{"D":["BL"],"C":["SHIPMENT","SET","DOC","OTHER"]},"LCL":{"D":["BL"],"C":["SHIPMENT","SET","DOC","OTHER"]}},
-  ISF: {"FCL":{"D":["SHIPMENT","BL"],"C":["SET","DOC","OTHER"]},"LCL":{"D":["SHIPMENT","BL"],"C":["SET","DOC","OTHER"]}},
+  CANAL: {"FCL":{"D":["CONT"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":["RT","W/M"],"C":["SHIPMENT","CBM","KG","OTHER"]}},
+  TSHIP: {"FCL":{"D":["CONT"],"C":["TEU","OTHER"]},"LCL":{"D":["RT","W/M"],"C":["CBM","KG","OTHER"]}},
+  EMER: {"FCL":{"D":["CONT"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":["RT","W/M"],"C":["SHIPMENT","CBM","KG","OTHER"]}},
+  EQUIP: {"FCL":{"D":["CONT"],"C":["TEU","SHIPMENT","OTHER"]},"LCL":{"D":[],"C":[]}},
+  IMO2020: {"FCL":{"D":["CONT"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":["RT","W/M"],"C":["SHIPMENT","CBM","KG","OTHER"]}},
+  AMS: {"FCL":{"D":["BL","SHIPMENT"],"C":["SET","DOC","OTHER"]},"LCL":{"D":["BL","SHIPMENT"],"C":["SET","DOC","OTHER"]}},
+  ISF: {"FCL":{"D":["DOC"],"C":["SET","OTHER"]},"LCL":{"D":["DOC"],"C":["SET","OTHER"]}},
   ENS: {"FCL":{"D":["BL","SHIPMENT"],"C":["SET","DOC","OTHER"]},"LCL":{"D":["BL","SHIPMENT"],"C":["SET","DOC","OTHER"]}},
   ACI: {"FCL":{"D":["BL","SHIPMENT"],"C":["SET","DOC","OTHER"]},"LCL":{"D":["BL","SHIPMENT"],"C":["SET","DOC","OTHER"]}},
   AFR: {"FCL":{"D":["BL","SHIPMENT"],"C":["SET","DOC","OTHER"]},"LCL":{"D":["BL","SHIPMENT"],"C":["SET","DOC","OTHER"]}},
-  MANIFEST: {"FCL":{"D":["BL","SHIPMENT"],"C":["SET","DOC","OTHER"]},"LCL":{"D":["BL","SHIPMENT"],"C":["SET","DOC","OTHER"]}},
-  AFS: {"FCL":{"D":["BL","SHIPMENT"],"C":["SET","DOC","OTHER"]},"LCL":{"D":["BL","SHIPMENT"],"C":["SET","DOC","OTHER"]}},
-  DTHC: {"FCL":{"D":["CONT","TEU"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":["RT","W/M"],"C":["SHIPMENT","CBM","KG","OTHER"]}},
-  DO: {"FCL":{"D":["BL"],"C":["SHIPMENT","SET","DOC","OTHER"]},"LCL":{"D":["BL"],"C":["SHIPMENT","SET","DOC","OTHER"]}},
+  MANIFEST: {"FCL":{"D":["BL"],"C":["SET","DOC","OTHER"]},"LCL":{"D":["BL"],"C":["SET","DOC","OTHER"]}},
+  AFS: {"FCL":{"D":["DOC"],"C":["SET","OTHER"]},"LCL":{"D":["DOC"],"C":["SET","OTHER"]}},
+  DTHC: {"FCL":{"D":["CONT"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":["RT","CBM","W/M"],"C":["SHIPMENT","KG","OTHER"]}},
+  DO: {"FCL":{"D":["BL","SHIPMENT"],"C":["SET","DOC","OTHER"]},"LCL":{"D":["BL","SHIPMENT"],"C":["SET","DOC","OTHER"]}},
   DDOC: {"FCL":{"D":["BL","SHIPMENT"],"C":["SET","DOC","OTHER"]},"LCL":{"D":["BL","SHIPMENT"],"C":["SET","DOC","OTHER"]}},
   DHAND: {"FCL":{"D":["CONT","SHIPMENT"],"C":["TEU","BL","SET","OTHER"]},"LCL":{"D":["SHIPMENT","RT","W/M"],"C":["BL","CBM","KG","SET","OTHER"]}},
-  CLEAN: {"FCL":{"D":["CONT"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":[],"C":["SHIPMENT","RT","W/M","OTHER"]}},
-  MAINT: {"FCL":{"D":["CONT"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":[],"C":["SHIPMENT","RT","W/M","OTHER"]}},
-  DCUS: {"FCL":{"D":["SHIPMENT"],"C":["CONT","BL","SET","DOC","OTHER"]},"LCL":{"D":["SHIPMENT"],"C":["BL","SET","DOC","OTHER"]}},
-  DTRUCK: {"FCL":{"D":["CONT"],"C":["TEU","SHIPMENT","OTHER"]},"LCL":{"D":["SHIPMENT"],"C":["CBM","KG","RT","W/M","OTHER"]}},
+  CLEAN: {"FCL":{"D":["CONT"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":[],"C":[]}},
+  MAINT: {"FCL":{"D":["CONT"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":[],"C":[]}},
+  DCUS: {"FCL":{"D":["DOC"],"C":["CONT","BL","SET","OTHER"]},"LCL":{"D":["DOC"],"C":["BL","SET","OTHER"]}},
+  DUTY: {"FCL":{"D":["PERCENT"],"C":[]},"LCL":{"D":["PERCENT"],"C":[]}},
+  IVAT: {"FCL":{"D":["PERCENT"],"C":[]},"LCL":{"D":["PERCENT"],"C":[]}},
+  DTRUCK: {"FCL":{"D":["CONT","TRIP"],"C":["TEU","SHIPMENT","OTHER"]},"LCL":{"D":["CBM","TRIP"],"C":["KG","RT","W/M","OTHER"]}},
   UNSTUFF: {"FCL":{"D":["CONT"],"C":["SHIPMENT","CBM","KG","OTHER"]},"LCL":{"D":["CBM","RT","W/M"],"C":["SHIPMENT","KG","OTHER"]}},
-  EMPTY_RET: {"FCL":{"D":["CONT"],"C":["TEU","SHIPMENT","OTHER"]},"LCL":{"D":[],"C":["SHIPMENT","RT","W/M","OTHER"]}},
-  DEPOT: {"FCL":{"D":["CONT"],"C":["TEU","SHIPMENT","OTHER"]},"LCL":{"D":[],"C":["SHIPMENT","RT","W/M","OTHER"]}},
-  DINSP: {"FCL":{"D":["CONT","SHIPMENT"],"C":["BL","CBM","KG","SET","DOC","OTHER"]},"LCL":{"D":["SHIPMENT"],"C":["BL","CBM","KG","RT","W/M","SET","DOC","OTHER"]}},
-  IMP_LIC: {"FCL":{"D":["SHIPMENT","DOC"],"C":["BL","SET","OTHER"]},"LCL":{"D":["SHIPMENT","DOC"],"C":["BL","SET","OTHER"]}},
-  QUAR: {"FCL":{"D":["SHIPMENT","CONT"],"C":["BL","KG","SET","DOC","OTHER"]},"LCL":{"D":["SHIPMENT"],"C":["BL","CBM","KG","RT","W/M","SET","DOC","OTHER"]}},
-  CONSOL: {"FCL":{"D":[],"C":["CONT","SHIPMENT","CBM","KG","RT","W/M","OTHER"]},"LCL":{"D":["RT","W/M","CBM"],"C":["SHIPMENT","KG","OTHER"]}},
-  DECON: {"FCL":{"D":[],"C":["CONT","SHIPMENT","CBM","KG","RT","W/M","OTHER"]},"LCL":{"D":["RT","W/M","CBM"],"C":["SHIPMENT","KG","OTHER"]}},
-  DG: {"FCL":{"D":["CONT","SHIPMENT"],"C":["TEU","CBM","KG","OTHER"]},"LCL":{"D":["RT","W/M","SHIPMENT"],"C":["CBM","KG","OTHER"]}},
-  REEFER: {"FCL":{"D":["CONT"],"C":["TEU","SHIPMENT","OTHER"]},"LCL":{"D":[],"C":["SHIPMENT","CBM","RT","W/M","OTHER"]}},
-  OOG: {"FCL":{"D":["CONT"],"C":["TEU","SHIPMENT","CBM","OTHER"]},"LCL":{"D":[],"C":["SHIPMENT","CBM","RT","W/M","OTHER"]}},
-  HEAVY: {"FCL":{"D":["CONT"],"C":["TEU","SHIPMENT","KG","OTHER"]},"LCL":{"D":["KG","RT","W/M"],"C":["SHIPMENT","CBM","OTHER"]}},
-  LASH: {"FCL":{"D":["CONT","SHIPMENT"],"C":["CBM","KG","SET","OTHER"]},"LCL":{"D":["SHIPMENT"],"C":["CBM","KG","RT","W/M","SET","OTHER"]}},
-  PTI: {"FCL":{"D":["CONT"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":[],"C":["SHIPMENT","OTHER"]}},
-  MONITOR: {"FCL":{"D":["CONT"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":[],"C":["SHIPMENT","OTHER"]}},
-  BLAMD: {"FCL":{"D":["BL"],"C":["SHIPMENT","SET","DOC","OTHER"]},"LCL":{"D":["BL"],"C":["SHIPMENT","SET","DOC","OTHER"]}},
-  CANCEL: {"FCL":{"D":["CONT","SHIPMENT"],"C":["TEU","BL","OTHER"]},"LCL":{"D":["SHIPMENT"],"C":["BL","RT","W/M","OTHER"]}},
-  NOSHOW: {"FCL":{"D":["CONT","SHIPMENT"],"C":["TEU","BL","OTHER"]},"LCL":{"D":["SHIPMENT"],"C":["BL","RT","W/M","OTHER"]}},
-  LATESI: {"FCL":{"D":["BL","SHIPMENT"],"C":["DOC","OTHER"]},"LCL":{"D":["BL","SHIPMENT"],"C":["DOC","OTHER"]}},
-  LATEVGM: {"FCL":{"D":["CONT"],"C":["SHIPMENT","DOC","OTHER"]},"LCL":{"D":[],"C":["SHIPMENT","DOC","OTHER"]}},
-  COD: {"FCL":{"D":["CONT","BL","SHIPMENT"],"C":["TEU","DOC","OTHER"]},"LCL":{"D":["BL","SHIPMENT"],"C":["RT","W/M","DOC","OTHER"]}},
-  REPAIR: {"FCL":{"D":["CONT"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":[],"C":["SHIPMENT","OTHER"]}},
-  MISDEC: {"FCL":{"D":["BL","CONT","SHIPMENT"],"C":["DOC","OTHER"]},"LCL":{"D":["BL","SHIPMENT"],"C":["DOC","OTHER"]}},
-  RESEAL: {"FCL":{"D":["CONT"],"C":["SHIPMENT","SET","OTHER"]},"LCL":{"D":[],"C":["SHIPMENT","SET","OTHER"]}},
-  ROLL: {"FCL":{"D":["CONT","SHIPMENT"],"C":["TEU","BL","OTHER"]},"LCL":{"D":["SHIPMENT"],"C":["BL","RT","W/M","OTHER"]}},
-  SHUTOUT: {"FCL":{"D":["CONT","SHIPMENT"],"C":["TEU","BL","OTHER"]},"LCL":{"D":["SHIPMENT"],"C":["BL","RT","W/M","OTHER"]}},
-  REHANDLE: {"FCL":{"D":["CONT","SHIPMENT"],"C":["TEU","CBM","KG","OTHER"]},"LCL":{"D":["SHIPMENT","RT","W/M"],"C":["CBM","KG","OTHER"]}},
-  INS: {"FCL":{"D":["SHIPMENT"],"C":["BL","SET","DOC","OTHER"]},"LCL":{"D":["SHIPMENT"],"C":["BL","SET","DOC","OTHER"]}},
-  SURVEY: {"FCL":{"D":["SHIPMENT","CONT"],"C":["BL","SET","DOC","OTHER"]},"LCL":{"D":["SHIPMENT"],"C":["BL","CBM","KG","RT","W/M","SET","DOC","OTHER"]}},
-  AGENCY: {"FCL":{"D":["SHIPMENT","BL"],"C":["SET","DOC","OTHER"]},"LCL":{"D":["SHIPMENT","BL"],"C":["SET","DOC","OTHER"]}},
-  COURIER: {"FCL":{"D":["SHIPMENT","DOC"],"C":["BL","KG","SET","OTHER"]},"LCL":{"D":["SHIPMENT","DOC"],"C":["BL","KG","SET","OTHER"]}},
+  EMPTY_RET: {"FCL":{"D":["CONT"],"C":["TEU","SHIPMENT","OTHER"]},"LCL":{"D":[],"C":[]}},
+  DEPOT: {"FCL":{"D":["CONT"],"C":["TEU","SHIPMENT","OTHER"]},"LCL":{"D":[],"C":[]}},
+  DINSP: {"FCL":{"D":["SHIPMENT"],"C":["BL","CBM","KG","SET","DOC","OTHER"]},"LCL":{"D":["SHIPMENT"],"C":["BL","CBM","KG","RT","W/M","SET","DOC","OTHER"]}},
+  IMP_LIC: {"FCL":{"D":["DOC"],"C":["BL","SET","OTHER"]},"LCL":{"D":["DOC"],"C":["BL","SET","OTHER"]}},
+  QUAR: {"FCL":{"D":["SHIPMENT"],"C":["BL","KG","SET","DOC","OTHER"]},"LCL":{"D":["SHIPMENT"],"C":["BL","CBM","KG","RT","W/M","SET","DOC","OTHER"]}},
+  CFS: {"FCL":{"D":[],"C":[]},"LCL":{"D":["CBM","RT","W/M"],"C":[]}},
+  CONSOL: {"FCL":{"D":[],"C":[]},"LCL":{"D":["RT","W/M"],"C":["SHIPMENT","KG","OTHER"]}},
+  DECON: {"FCL":{"D":[],"C":[]},"LCL":{"D":["RT","W/M"],"C":["SHIPMENT","KG","OTHER"]}},
+  PALLETIZE: {"FCL":{"D":["PALLET"],"C":[]},"LCL":{"D":["PALLET"],"C":[]}},
+  DG: {"FCL":{"D":["CONT"],"C":["TEU","CBM","KG","OTHER"]},"LCL":{"D":["RT","W/M","SHIPMENT"],"C":["CBM","KG","OTHER"]}},
+  REEFER: {"FCL":{"D":["CONT"],"C":["TEU","SHIPMENT","OTHER"]},"LCL":{"D":[],"C":[]}},
+  PLUGIN: {"FCL":{"D":["CONT/DAY"],"C":[]},"LCL":{"D":[],"C":[]}},
+  OOG: {"FCL":{"D":["CONT"],"C":["TEU","SHIPMENT","CBM","OTHER"]},"LCL":{"D":[],"C":[]}},
+  HEAVY: {"FCL":{"D":["CONT"],"C":["TEU","SHIPMENT","KG","OTHER"]},"LCL":{"D":["RT","W/M"],"C":["SHIPMENT","CBM","OTHER"]}},
+  LASH: {"FCL":{"D":["CONT"],"C":["CBM","KG","SET","OTHER"]},"LCL":{"D":["SHIPMENT"],"C":["CBM","KG","RT","W/M","SET","OTHER"]}},
+  PTI: {"FCL":{"D":["CONT"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":[],"C":[]}},
+  GENSET: {"FCL":{"D":["CONT/DAY"],"C":[]},"LCL":{"D":[],"C":[]}},
+  MONITOR: {"FCL":{"D":["CONT/DAY"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":[],"C":[]}},
+  DEM: {"FCL":{"D":["CONT/DAY"],"C":[]},"LCL":{"D":[],"C":[]}},
+  DET: {"FCL":{"D":["CONT/DAY"],"C":[]},"LCL":{"D":[],"C":[]}},
+  STORAGE: {"FCL":{"D":["CONT/DAY"],"C":[]},"LCL":{"D":["CBM/DAY"],"C":[]}},
+  BLAMD: {"FCL":{"D":["BL/EVENT"],"C":["SHIPMENT","SET","DOC","OTHER"]},"LCL":{"D":["BL/EVENT"],"C":["SHIPMENT","SET","DOC","OTHER"]}},
+  BKGAMD: {"FCL":{"D":["BOOKING/EVENT"],"C":[]},"LCL":{"D":["BOOKING/EVENT"],"C":[]}},
+  CANCEL: {"FCL":{"D":["CONT","BOOKING"],"C":["TEU","BL","OTHER"]},"LCL":{"D":["BOOKING"],"C":["BL","RT","W/M","OTHER"]}},
+  NOSHOW: {"FCL":{"D":["CONT","BOOKING"],"C":["TEU","BL","OTHER"]},"LCL":{"D":["BOOKING"],"C":["BL","RT","W/M","OTHER"]}},
+  LATESI: {"FCL":{"D":["BL"],"C":["DOC","OTHER"]},"LCL":{"D":["BL"],"C":["DOC","OTHER"]}},
+  LATEVGM: {"FCL":{"D":["CONT"],"C":["SHIPMENT","DOC","OTHER"]},"LCL":{"D":[],"C":[]}},
+  COD: {"FCL":{"D":["CONT","BL"],"C":["TEU","DOC","OTHER"]},"LCL":{"D":["SHIPMENT"],"C":["RT","W/M","DOC","OTHER"]}},
+  WAIT: {"FCL":{"D":["VEHICLE/HOUR"],"C":[]},"LCL":{"D":["VEHICLE/HOUR"],"C":[]}},
+  REPAIR: {"FCL":{"D":["CONT"],"C":["SHIPMENT","OTHER"]},"LCL":{"D":[],"C":[]}},
+  MISDEC: {"FCL":{"D":["BL","CONT"],"C":["DOC","OTHER"]},"LCL":{"D":["BL"],"C":["DOC","OTHER"]}},
+  RESEAL: {"FCL":{"D":["CONT"],"C":["SHIPMENT","SET","OTHER"]},"LCL":{"D":[],"C":[]}},
+  ROLL: {"FCL":{"D":["CONT"],"C":["TEU","BL","OTHER"]},"LCL":{"D":["SHIPMENT"],"C":["BL","RT","W/M","OTHER"]}},
+  SHUTOUT: {"FCL":{"D":["CONT"],"C":["TEU","BL","OTHER"]},"LCL":{"D":["SHIPMENT"],"C":["BL","RT","W/M","OTHER"]}},
+  REHANDLE: {"FCL":{"D":["CONT"],"C":["TEU","CBM","KG","OTHER"]},"LCL":{"D":["RT","W/M"],"C":["CBM","KG","OTHER"]}},
+  OVERTIME: {"FCL":{"D":["HOUR","SHIPMENT"],"C":[]},"LCL":{"D":["HOUR","SHIPMENT"],"C":[]}},
+  LATEDO: {"FCL":{"D":["BL","SHIPMENT"],"C":[]},"LCL":{"D":["BL","SHIPMENT"],"C":[]}},
+  COMBINED_DD: {"FCL":{"D":["CONT/DAY"],"C":[]},"LCL":{"D":[],"C":[]}},
+  INS: {"FCL":{"D":["PERCENT"],"C":["BL","SET","DOC","OTHER"]},"LCL":{"D":["PERCENT"],"C":["BL","SET","DOC","OTHER"]}},
+  WH: {"FCL":{"D":["CBM/DAY","PALLET/DAY"],"C":[]},"LCL":{"D":["CBM/DAY","PALLET/DAY"],"C":[]}},
+  SURVEY: {"FCL":{"D":["SHIPMENT"],"C":["BL","SET","DOC","OTHER"]},"LCL":{"D":["SHIPMENT"],"C":["BL","CBM","KG","RT","W/M","SET","DOC","OTHER"]}},
+  AGENCY: {"FCL":{"D":["SHIPMENT"],"C":["SET","DOC","OTHER"]},"LCL":{"D":["SHIPMENT"],"C":["SET","DOC","OTHER"]}},
+  COURIER: {"FCL":{"D":["SEND"],"C":["BL","KG","SET","OTHER"]},"LCL":{"D":["SEND"],"C":["BL","KG","SET","OTHER"]}},
+  BANK: {"FCL":{"D":["TRANSACTION","PERCENT"],"C":[]},"LCL":{"D":["TRANSACTION","PERCENT"],"C":[]}},
+  PACK: {"FCL":{"D":["PACKAGE"],"C":[]},"LCL":{"D":["PACKAGE"],"C":[]}},
+  LABEL: {"FCL":{"D":["LABEL"],"C":[]},"LCL":{"D":["LABEL"],"C":[]}},
+  TOLL: {"FCL":{"D":["TRIP"],"C":[]},"LCL":{"D":["TRIP"],"C":[]}},
+  LABOR: {"FCL":{"D":["PERSON/HOUR"],"C":[]},"LCL":{"D":["PERSON/HOUR"],"C":[]}},
   FORWARD: {"FCL":{"D":["SHIPMENT"],"C":["CONT","TEU","BL","SET","DOC","OTHER"]},"LCL":{"D":["SHIPMENT"],"C":["BL","CBM","KG","RT","W/M","SET","DOC","OTHER"]}},
 });
 
@@ -392,7 +414,10 @@ function unitGrade(entry, shipmentType, unit) {
 }
 
 function needsManualCount(unit, shipmentType) {
-  return ["SET", "DOC", "OTHER"].includes(unit) ||
+  return ["SET", "DOC", "OTHER", "TRIP", "PALLET", "CONT/DAY", "CBM/DAY",
+    "PALLET/DAY", "BL/EVENT", "BOOKING", "BOOKING/EVENT", "VEHICLE/HOUR",
+    "PERSON/HOUR", "HOUR", "SEND", "TRANSACTION", "PACKAGE", "LABEL",
+    "PERCENT"].includes(unit) ||
     (shipmentType === "FCL" && ["CBM", "KG", "RT", "W/M"].includes(unit));
 }
 
@@ -403,7 +428,7 @@ function evaluateFeeAmount({ name, rawRate, count, grade, reason, unit, unitLabe
     (unit !== "OTHER" || (unitLabel !== "" && !/[%％]|percent|phần trăm/i.test(unitLabel))) &&
     rawRate !== "" && Number.isFinite(rate) && rate >= 0 &&
     Number.isFinite(count) && count > 0;
-  return { valid, amount: valid ? rate * count : null };
+  return { valid, amount: valid ? rate * count / (unit === "PERCENT" ? 100 : 1) : null };
 }
 
 // So sánh cùng một đơn giá theo các đơn vị được gợi ý; chỉ báo chênh lệch có thể tính được.
@@ -617,6 +642,22 @@ function addFeeRow(data = ["", "", ""]) {
         <option>W/M</option>
         <option>SET</option>
         <option>DOC</option>
+        <option>TRIP</option>
+        <option>PALLET</option>
+        <option>CONT/DAY</option>
+        <option>CBM/DAY</option>
+        <option>PALLET/DAY</option>
+        <option>BL/EVENT</option>
+        <option>BOOKING</option>
+        <option>BOOKING/EVENT</option>
+        <option>VEHICLE/HOUR</option>
+        <option>PERSON/HOUR</option>
+        <option>HOUR</option>
+        <option>SEND</option>
+        <option>TRANSACTION</option>
+        <option>PACKAGE</option>
+        <option>LABEL</option>
+        <option value="PERCENT">%</option>
         <option>OTHER</option>
       </select>
       <small class="unit-feedback"></small>
@@ -625,7 +666,7 @@ function addFeeRow(data = ["", "", ""]) {
       <label class="unit-label-wrap" hidden>Đơn vị cụ thể
         <input class="unit-label" type="text" placeholder="Ví dụ: pallet" aria-label="Đơn vị cụ thể">
       </label>
-      <label class="unit-count-wrap" hidden>Số lượng tính phí
+      <label class="unit-count-wrap" hidden><span class="unit-count-caption">Số lượng tính phí</span>
         <input class="unit-count" type="number" min="0.001" step="any" placeholder="Nhập số lượng" aria-label="Số lượng tính phí">
       </label>
     </td>
@@ -937,6 +978,17 @@ function calculate() {
     row.querySelector(".fee-vat-wrap").hidden = vatMode !== "per-charge";
     reasonInput.hidden = grade !== "C";
     row.querySelector(".unit-count-wrap").hidden = !manualCount;
+    row.querySelector(".unit-count-caption").textContent = unit === "PERCENT"
+      ? "Giá trị làm căn cứ (USD)"
+      : unit === "CONT/DAY" ? "Tổng số container × ngày"
+      : unit === "CBM/DAY" ? "Tổng số CBM × ngày"
+      : unit === "PALLET/DAY" ? "Tổng số pallet × ngày"
+      : "Số lượng tính phí (" + unit + ")";
+    countInput.placeholder = unit === "PERCENT" ? "Nhập số tiền USD" : "Nhập số lượng";
+    countInput.setAttribute("aria-label", unit === "PERCENT"
+      ? "Giá trị làm căn cứ tính phần trăm (USD)" : "Số lượng tính phí theo " + unit);
+    row.querySelector(".rate").placeholder = unit === "PERCENT" ? "Tỷ lệ %" : "Giá";
+    row.querySelector(".rate").setAttribute("aria-label", unit === "PERCENT" ? "Tỷ lệ phần trăm" : "Đơn giá USD");
     row.querySelector(".unit-label-wrap").hidden = unit !== "OTHER";
     const suggestion = rule?.D.length
       ? "Đơn vị gợi ý: " + rule.D.join(" hoặc ") + "."
@@ -972,7 +1024,9 @@ function calculate() {
       errors.push(name + ": OTHER cần tên đơn vị cụ thể, không dùng cho phí theo tỷ lệ %.");
     }
     if (manualCount && (!Number.isFinite(count) || count <= 0)) {
-      errors.push(name + ": nhập số lượng tính phí cho đơn vị " + unit + ".");
+      errors.push(name + (unit === "PERCENT"
+        ? ": nhập giá trị làm căn cứ (USD) cho tỷ lệ %."
+        : ": nhập số lượng tính phí cho đơn vị " + unit + "."));
     }
     if (grade === "C" && reason && valid) {
       warnings.push(name + ": dùng " + unit + " theo báo giá gốc (" + reason + ").");
@@ -1054,7 +1108,8 @@ function calculate() {
           const rawCount = item[6] === "" ? counts[item[2]] : Number(item[6]);
           const lineVat =
             (Number(item[1]) *
-              rawCount *
+              rawCount /
+              (item[2] === "PERCENT" ? 100 : 1) *
               (1 + effectiveMarkup(item[8], markup) / 100) *
               Number(item[7])) /
             100;
@@ -1290,12 +1345,18 @@ function sellingLineItems() {
     const multiplier = 1 + effectiveMarkup(markupRaw, Number(values.markup)) / 100;
     return {
       name,
-      unit: unit === "OTHER" ? unitLabel : unit,
+      unit: unit === "OTHER" ? unitLabel : unit === "PERCENT" ? "USD cơ sở" : unit,
       group: suggestedGroup(name),
       vatRate: vatRaw == null || vatRaw === "" ? null : Number(vatRaw),
       quantity,
-      unitRate: Number(rate) * multiplier,
-      exactCents: Number(rate) * quantity * multiplier * 100,
+      unitRate: Number(rate) * multiplier / (unit === "PERCENT" ? 100 : 1),
+      rateDisplay: unit === "PERCENT"
+        ? (Number(rate) * multiplier).toLocaleString("en-US", {
+            minimumFractionDigits: 2, maximumFractionDigits: 4,
+          }) + "%"
+        : null,
+      exactCents: Number(rate) * quantity * multiplier *
+        (unit === "PERCENT" ? 1 : 100),
     };
   });
 
@@ -1361,7 +1422,7 @@ function renderPrintLanguage(language) {
     ["Khoản phí", "Description"],
     ["Số lượng", "Qty"],
     ["Đơn vị", "Unit"],
-    ["Đơn giá bán (USD)", "Unit rate (USD)"],
+    ["Đơn giá / tỷ lệ", "Unit rate / percentage"],
     ["Thành tiền (USD)", "Amount (USD)"],
   ];
   document.querySelectorAll(".quote-table thead th").forEach((th, index) => {
@@ -1533,7 +1594,7 @@ function renderPrintableQuote() {
       line.name,
       line.quantity.toLocaleString("vi-VN", { maximumFractionDigits: 3 }),
       line.unit,
-      line.unitRate.toLocaleString("en-US", {
+      line.rateDisplay || line.unitRate.toLocaleString("en-US", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 4,
       }),
